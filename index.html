@@ -1,0 +1,3043 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TradeDesk Pro v3 — Light</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=JetBrains+Mono:wght@300;400;500;600;700&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<style>
+:root {
+  --bg:      #f5f3ee;
+  --bg2:     #ffffff;
+  --bg3:     #f0ede5;
+  --bg4:     #e8e4d8;
+  --border:  #e2dccc;
+  --border2: #c9c1ad;
+  --gold:    #b8892b;
+  --gold2:   #8e6a1f;
+  --green:   #138a4f;
+  --red:     #c2353a;
+  --blue:    #2670bf;
+  --purple:  #7d5bc4;
+  --cyan:    #0e9bb8;
+  --text:    #20242b;
+  --text2:   #4a5466;
+  --text3:   #8a8775;
+  --mono:    'JetBrains Mono', monospace;
+  --body:    'Outfit', sans-serif;
+  --display: 'Bebas Neue', sans-serif;
+  --r:       6px;
+  --shadow:  0 1px 3px rgba(40,30,10,.06), 0 1px 2px rgba(40,30,10,.04);
+  --shadow2: 0 8px 24px rgba(40,30,10,.10);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{font-size:13px;scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font-family:var(--body);min-height:100vh;overflow-x:hidden}
+::-webkit-scrollbar{width:8px;height:8px}
+::-webkit-scrollbar-track{background:var(--bg3)}
+::-webkit-scrollbar-thumb{background:var(--border2);border-radius:4px}
+::-webkit-scrollbar-thumb:hover{background:var(--text3)}
+
+/* ── HEADER ── */
+.hdr{
+  position:sticky;top:0;z-index:200;
+  background:rgba(255,255,255,0.96);
+  backdrop-filter:blur(12px);
+  border-bottom:1px solid var(--border);
+  display:flex;align-items:center;height:52px;
+  box-shadow:var(--shadow);
+}
+.logo{
+  font-family:var(--display);font-size:1.7rem;letter-spacing:3px;
+  color:var(--gold);padding:0 20px;border-right:1px solid var(--border);
+  height:100%;display:flex;align-items:center;gap:8px;white-space:nowrap;
+}
+.logo em{color:var(--text3);font-style:normal;font-size:0.7rem;letter-spacing:1px}
+.nav{display:flex;height:100%;flex:1;overflow-x:auto}
+.nb{
+  height:100%;padding:0 14px;background:none;border:none;
+  border-right:1px solid var(--border);
+  color:var(--text2);font-family:var(--mono);font-size:0.65rem;
+  font-weight:600;letter-spacing:1px;text-transform:uppercase;
+  cursor:pointer;transition:all .15s;white-space:nowrap;
+  display:flex;align-items:center;gap:6px;
+}
+.nb:hover{color:var(--text);background:var(--bg3)}
+.nb.on{color:var(--gold);background:rgba(184,137,43,.08);border-bottom:2px solid var(--gold)}
+.hdr-end{display:flex;align-items:center;gap:8px;padding:0 14px;margin-left:auto}
+.gs-dot{width:7px;height:7px;border-radius:50%;background:var(--red)}
+.gs-dot.ok{background:var(--green);animation:blink 2s infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.35}}
+.gs-lbl{font-family:var(--mono);font-size:0.6rem;color:var(--text3)}
+.btn-xs{padding:5px 11px;border-radius:var(--r);border:1px solid var(--border2);
+  background:var(--bg2);color:var(--text2);font-family:var(--mono);
+  font-size:0.62rem;font-weight:600;letter-spacing:.5px;cursor:pointer;transition:all .15s}
+.btn-xs:hover{border-color:var(--gold);color:var(--gold);background:#fff}
+
+/* ── MAIN ── */
+.main{padding:18px 20px;max-width:1700px;margin:0 auto}
+.page{display:none}.page.on{display:block}
+
+/* ── PAGE HEADER ── */
+.ph{margin-bottom:18px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.ph-title{flex:1}
+.ph h1{font-family:var(--display);font-size:2.2rem;letter-spacing:2px;color:var(--text);line-height:1}
+.ph h1 span{color:var(--gold)}
+.ph p{font-family:var(--mono);font-size:0.62rem;color:var(--text3);letter-spacing:1.5px;text-transform:uppercase;margin-top:4px}
+
+/* ── CARDS ── */
+.card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);padding:16px;box-shadow:var(--shadow)}
+.card-hd{font-family:var(--mono);font-size:0.62rem;font-weight:700;letter-spacing:2px;
+  text-transform:uppercase;color:var(--text3);margin-bottom:12px;
+  display:flex;align-items:center;justify-content:space-between}
+
+/* ── STAT TILES ── */
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-bottom:16px}
+.tile{
+  background:var(--bg2);border:1px solid var(--border);
+  border-radius:var(--r);padding:13px 14px;
+  position:relative;overflow:hidden;box-shadow:var(--shadow);
+}
+.tile::before{
+  content:'';position:absolute;top:0;left:0;right:0;height:3px;
+  background:var(--tile-color,var(--gold));opacity:.85;
+}
+.tile-lbl{font-family:var(--mono);font-size:0.58rem;font-weight:700;
+  letter-spacing:1.5px;text-transform:uppercase;color:var(--text3);margin-bottom:5px}
+.tile-val{font-family:var(--display);font-size:1.9rem;letter-spacing:1px;
+  color:var(--tile-color,var(--text));line-height:1}
+.tile-sub{font-family:var(--mono);font-size:0.6rem;color:var(--text3);margin-top:4px}
+.bar{height:4px;background:var(--bg3);border-radius:2px;margin-top:6px;overflow:hidden}
+.bar-fill{height:100%;border-radius:2px;background:var(--tile-color,var(--gold));transition:width .6s}
+
+/* ── TOOLBAR ── */
+.tb{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin-bottom:13px}
+.tb .sp{flex:1}
+.btn{padding:7px 14px;border-radius:var(--r);border:none;font-family:var(--mono);
+  font-size:0.67rem;font-weight:600;letter-spacing:.5px;cursor:pointer;
+  transition:all .15s;display:inline-flex;align-items:center;gap:5px}
+.btn-g{background:var(--gold);color:#fff;box-shadow:var(--shadow)}
+.btn-g:hover{background:var(--gold2)}
+.btn-s{background:var(--bg2);color:var(--text);border:1px solid var(--border2)}
+.btn-s:hover{border-color:var(--gold);color:var(--gold);background:#fff}
+.btn-r{background:rgba(194,53,58,.08);color:var(--red);border:1px solid rgba(194,53,58,.2)}
+.btn-r:hover{background:rgba(194,53,58,.14)}
+.btn-gr{background:rgba(19,138,79,.08);color:var(--green);border:1px solid rgba(19,138,79,.2)}
+.btn-gr:hover{background:rgba(19,138,79,.14)}
+.btn-bl{background:rgba(38,112,191,.08);color:var(--blue);border:1px solid rgba(38,112,191,.2)}
+.btn-bl:hover{background:rgba(38,112,191,.14)}
+
+/* ── FORM ── */
+input,select,textarea{
+  background:var(--bg2);border:1px solid var(--border2);border-radius:var(--r);
+  color:var(--text);font-family:var(--mono);font-size:0.78rem;
+  padding:8px 10px;outline:none;transition:border-color .15s,background .15s;width:100%
+}
+input:focus,select:focus,textarea:focus{border-color:var(--gold);background:#fffdf6}
+input::placeholder{color:var(--text3);opacity:.7}
+input[readonly]{background:var(--bg3);color:var(--text2)}
+select option{background:var(--bg2);color:var(--text)}
+.fl{font-family:var(--mono);font-size:0.6rem;font-weight:700;letter-spacing:1.2px;
+  text-transform:uppercase;color:var(--text3);margin-bottom:4px;display:block}
+.fg{display:flex;flex-direction:column;gap:3px}
+.fr{display:grid;grid-template-columns:repeat(auto-fill,minmax(155px,1fr));gap:10px;margin-bottom:10px}
+.fr2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}
+.fr3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:10px}
+.frsect{
+  background:var(--bg3);border:1px solid var(--border);border-radius:var(--r);
+  padding:13px;margin-bottom:10px;
+}
+.frsect-title{font-family:var(--mono);font-size:0.6rem;font-weight:700;letter-spacing:2px;
+  text-transform:uppercase;color:var(--gold);margin-bottom:10px;
+  display:flex;align-items:center;gap:6px}
+
+/* ── TABLE ── */
+.tw{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-family:var(--mono);font-size:0.74rem}
+thead tr{border-bottom:2px solid var(--border2)}
+th{
+  text-align:left;padding:8px 9px;font-size:0.6rem;font-weight:700;
+  letter-spacing:1.2px;text-transform:uppercase;color:var(--text3);
+  white-space:nowrap;cursor:pointer;user-select:none;background:var(--bg3)
+}
+th:hover{color:var(--gold)}
+td{padding:9px 9px;border-bottom:1px solid var(--border);white-space:nowrap;vertical-align:middle}
+tr:hover td{background:rgba(184,137,43,.04)}
+.badge{
+  display:inline-block;padding:2px 8px;border-radius:3px;
+  font-size:0.6rem;font-weight:700;letter-spacing:.5px;text-transform:uppercase
+}
+.b-hit{background:rgba(19,138,79,.12);color:var(--green);border:1px solid rgba(19,138,79,.3)}
+.b-miss{background:rgba(194,53,58,.12);color:var(--red);border:1px solid rgba(194,53,58,.3)}
+.b-open{background:rgba(38,112,191,.12);color:var(--blue);border:1px solid rgba(38,112,191,.3)}
+.b-wait{background:rgba(125,91,196,.12);color:var(--purple);border:1px solid rgba(125,91,196,.3)}
+.b-waitlisted{background:rgba(125,91,196,.12);color:var(--purple);border:1px solid rgba(125,91,196,.3)}
+.b-sl{background:rgba(194,53,58,.12);color:var(--red);border:1px solid rgba(194,53,58,.3)}
+.b-part{background:rgba(184,137,43,.14);color:var(--gold);border:1px solid rgba(184,137,43,.35)}
+.b-partial{background:rgba(184,137,43,.14);color:var(--gold);border:1px solid rgba(184,137,43,.35)}
+.b-buy{background:rgba(19,138,79,.1);color:var(--green)}
+.b-sell{background:rgba(194,53,58,.1);color:var(--red)}
+.b-week{background:rgba(184,137,43,.12);color:var(--gold)}
+.b-month{background:rgba(38,112,191,.12);color:var(--blue)}
+.b-quarter{background:rgba(125,91,196,.12);color:var(--purple)}
+.b-year{background:rgba(19,138,79,.12);color:var(--green)}
+.b-longterm{background:rgba(14,155,184,.12);color:var(--cyan)}
+.b-studying{background:rgba(184,137,43,.14);color:var(--gold);border:1px solid rgba(184,137,43,.35)}
+.b-watchlist{background:rgba(38,112,191,.12);color:var(--blue);border:1px solid rgba(38,112,191,.3)}
+.b-hold{background:rgba(14,155,184,.12);color:var(--cyan);border:1px solid rgba(14,155,184,.3)}
+.b-avoid{background:rgba(194,53,58,.12);color:var(--red);border:1px solid rgba(194,53,58,.3)}
+.b-bought{background:rgba(19,138,79,.12);color:var(--green);border:1px solid rgba(19,138,79,.3)}
+td.g{color:var(--green)}td.r{color:var(--red)}td.go{color:var(--gold)}td.bl{color:var(--blue)}
+td.pu{color:var(--purple)}
+
+/* ── MODAL ── */
+.ov{
+  display:none;position:fixed;inset:0;
+  background:rgba(20,15,5,.5);backdrop-filter:blur(4px);
+  z-index:500;align-items:flex-start;justify-content:center;padding:30px 12px;overflow-y:auto
+}
+.ov.on{display:flex}
+.modal{
+  background:var(--bg2);border:1px solid var(--border2);
+  border-radius:8px;padding:22px;width:100%;max-width:760px;
+  box-shadow:var(--shadow2);margin:auto;
+}
+.modal-t{font-family:var(--display);font-size:1.6rem;letter-spacing:1px;color:var(--gold);margin-bottom:2px}
+.modal-s{font-family:var(--mono);font-size:0.62rem;color:var(--text3);letter-spacing:1px;margin-bottom:18px}
+.modal-ft{display:flex;gap:7px;justify-content:flex-end;margin-top:18px;
+  padding-top:14px;border-top:1px solid var(--border);flex-wrap:wrap}
+
+/* ── EMPTY ── */
+.empty{text-align:center;padding:44px 24px;color:var(--text3);font-family:var(--mono);font-size:0.78rem}
+.empty .ic{font-size:2.5rem;margin-bottom:10px;opacity:.4}
+
+/* ── ADVISOR SECTION ── */
+.adv-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px;margin-bottom:18px}
+.adv-card{
+  background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);
+  padding:16px;position:relative;overflow:hidden;box-shadow:var(--shadow);
+}
+.adv-card::after{
+  content:'';position:absolute;right:-20px;top:-20px;
+  width:80px;height:80px;border-radius:50%;
+  background:var(--adv-color,var(--gold));opacity:.06;
+}
+.adv-name{font-family:var(--display);font-size:1.3rem;letter-spacing:1px;
+  color:var(--adv-color,var(--gold));margin-bottom:3px}
+.adv-tag{font-family:var(--mono);font-size:0.6rem;color:var(--text3);margin-bottom:12px}
+.adv-stats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px}
+.adv-s{background:var(--bg3);border-radius:4px;padding:8px;text-align:center}
+.adv-sv{font-family:var(--display);font-size:1.2rem}
+.adv-sl{font-family:var(--mono);font-size:0.55rem;color:var(--text3);letter-spacing:1px;text-transform:uppercase;margin-top:2px}
+.adv-bar{height:4px;background:var(--bg3);border-radius:2px;margin-top:10px;overflow:hidden}
+.adv-bar-fill{height:100%;border-radius:2px}
+
+/* ── COMPANY CARDS ── */
+.co-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px}
+.co-card{
+  background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);
+  padding:14px;cursor:pointer;transition:all .15s;box-shadow:var(--shadow);
+  position:relative;overflow:hidden;
+}
+.co-card:hover{transform:translateY(-2px);box-shadow:var(--shadow2);border-color:var(--gold)}
+.co-card-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;gap:8px}
+.co-ticker{font-family:var(--display);font-size:1.4rem;letter-spacing:1.5px;color:var(--gold);line-height:1}
+.co-name{font-family:var(--mono);font-size:0.7rem;color:var(--text2);margin-bottom:8px;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.co-action{font-family:var(--mono);font-size:0.7rem;color:var(--text);
+  background:var(--bg3);border-left:3px solid var(--gold);padding:7px 9px;
+  border-radius:0 4px 4px 0;margin-bottom:8px;line-height:1.5;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.co-meta{display:flex;align-items:center;gap:8px;font-family:var(--mono);font-size:0.6rem;color:var(--text3);flex-wrap:wrap}
+.co-meta b{color:var(--text2)}
+.co-stats{display:flex;gap:10px;margin-top:8px;font-family:var(--mono);font-size:0.62rem}
+.co-stat{display:flex;align-items:center;gap:4px;color:var(--text2)}
+.co-stat b{color:var(--gold);font-weight:700}
+
+/* ── COMPANY DETAIL ── */
+.cd-hd{display:flex;align-items:center;gap:14px;margin-bottom:18px;flex-wrap:wrap}
+.cd-tk{font-family:var(--display);font-size:2.6rem;letter-spacing:2px;color:var(--gold);line-height:1}
+.cd-nm{font-family:var(--body);font-size:1rem;color:var(--text2);margin-top:2px}
+.cd-back{font-family:var(--mono);font-size:0.7rem;color:var(--text2);cursor:pointer;
+  padding:6px 11px;border:1px solid var(--border2);border-radius:var(--r);background:var(--bg2)}
+.cd-back:hover{border-color:var(--gold);color:var(--gold)}
+.cd-grid{display:grid;grid-template-columns:1.3fr 1fr;gap:14px}
+@media(max-width:980px){.cd-grid{grid-template-columns:1fr}}
+.cd-files{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:9px;margin-top:10px}
+.cd-file{
+  background:var(--bg3);border:1px solid var(--border);border-radius:var(--r);
+  padding:10px;display:flex;flex-direction:column;gap:4px;cursor:pointer;
+  transition:all .15s;position:relative;
+}
+.cd-file:hover{border-color:var(--gold);background:#fffdf6}
+.cd-file-ic{font-size:1.6rem;margin-bottom:3px}
+.cd-file-nm{font-family:var(--mono);font-size:0.66rem;color:var(--text);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:600}
+.cd-file-mt{font-family:var(--mono);font-size:0.56rem;color:var(--text3)}
+.cd-file-del{position:absolute;top:5px;right:5px;width:18px;height:18px;border-radius:50%;
+  background:var(--red);color:#fff;border:none;cursor:pointer;font-size:0.6rem;
+  display:none;align-items:center;justify-content:center;line-height:1}
+.cd-file:hover .cd-file-del{display:flex}
+
+/* ── CHART IMAGE THUMB ── */
+.chart-thumb{
+  width:36px;height:27px;border-radius:3px;object-fit:cover;
+  border:1px solid var(--border2);cursor:pointer;transition:transform .15s;
+  vertical-align:middle;
+}
+.chart-thumb:hover{transform:scale(1.15)}
+.no-chart{color:var(--text3);font-size:0.65rem}
+
+/* ── IMAGE LIGHTBOX ── */
+#lightbox{
+  display:none;position:fixed;inset:0;background:rgba(15,12,5,.92);
+  z-index:999;align-items:center;justify-content:center;flex-direction:column;gap:12px;
+}
+#lightbox.on{display:flex}
+#lightbox img{max-width:90vw;max-height:80vh;border-radius:6px;border:1px solid var(--border2)}
+#lightbox .lb-close{
+  position:absolute;top:16px;right:20px;
+  font-size:1.8rem;color:#fff;cursor:pointer;
+}
+#lightbox .lb-cap{font-family:var(--mono);font-size:0.74rem;color:#ddd}
+
+/* ── TABS ── */
+.tab-bar{display:flex;border-bottom:1px solid var(--border);margin-bottom:14px;gap:0;flex-wrap:wrap}
+.tab{
+  padding:8px 15px;background:none;border:none;
+  border-bottom:2px solid transparent;color:var(--text2);
+  font-family:var(--mono);font-size:0.66rem;font-weight:700;
+  letter-spacing:1px;text-transform:uppercase;cursor:pointer;
+  transition:all .15s;margin-bottom:-1px
+}
+.tab:hover{color:var(--text)}
+.tab.on{color:var(--gold);border-bottom-color:var(--gold)}
+
+/* ── NOTIFY ── */
+#nfy{
+  position:fixed;bottom:20px;right:20px;
+  background:var(--bg2);border:1px solid var(--border2);
+  border-left:3px solid var(--gold);border-radius:var(--r);
+  padding:12px 17px;font-family:var(--mono);font-size:0.74rem;
+  color:var(--text);z-index:9999;box-shadow:var(--shadow2);
+  transform:translateY(60px);opacity:0;transition:all .28s;max-width:340px
+}
+#nfy.on{transform:translateY(0);opacity:1}
+#nfy.ok{border-left-color:var(--green)}
+#nfy.err{border-left-color:var(--red)}
+
+/* ── HOLDING CHART ── */
+.hold-vis{display:flex;align-items:flex-end;gap:3px;height:48px;margin-top:8px}
+.hold-bar{flex:1;border-radius:2px 2px 0 0;background:var(--gold);opacity:.6;min-width:8px;
+  transition:opacity .15s;cursor:default}
+.hold-bar:hover{opacity:1}
+
+/* ── GRID HELPERS ── */
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px}
+@media(max-width:860px){.g2,.g3{grid-template-columns:1fr}.adv-grid,.co-grid{grid-template-columns:1fr}}
+
+/* ── IMAGE / FILE UPLOAD ZONE ── */
+.imgzone{
+  border:2px dashed var(--border2);border-radius:var(--r);
+  padding:18px;text-align:center;cursor:pointer;transition:all .15s;
+  font-family:var(--mono);font-size:0.7rem;color:var(--text3);
+  position:relative;background:var(--bg2);
+}
+.imgzone:hover{border-color:var(--gold);color:var(--gold);background:#fffdf6}
+.imgzone input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%}
+.img-preview-wrap{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.img-preview{position:relative;display:inline-block}
+.img-preview img{width:72px;height:54px;object-fit:cover;border-radius:4px;
+  border:1px solid var(--border2);display:block}
+.img-preview .del-img{
+  position:absolute;top:-5px;right:-5px;width:18px;height:18px;
+  background:var(--red);border-radius:50%;border:none;
+  color:#fff;font-size:0.65rem;cursor:pointer;display:flex;
+  align-items:center;justify-content:center;line-height:1
+}
+
+/* ── XIRR PANEL ── */
+.xirr-panel{
+  background:linear-gradient(135deg,rgba(184,137,43,.06) 0%,rgba(19,138,79,.04) 100%);
+  border:1px solid var(--border);border-radius:var(--r);padding:18px;
+}
+.xirr-big{font-family:var(--display);font-size:3.5rem;letter-spacing:2px;line-height:1}
+
+/* ── REMINDER PILL ── */
+.reminder{
+  display:inline-flex;align-items:center;gap:5px;padding:3px 8px;
+  background:rgba(184,137,43,.1);border:1px solid rgba(184,137,43,.3);
+  border-radius:10px;font-family:var(--mono);font-size:0.58rem;
+  color:var(--gold);font-weight:700;
+}
+.reminder.due{background:rgba(194,53,58,.12);border-color:rgba(194,53,58,.3);color:var(--red)}
+
+/* ── ACTION TILE on COMPANY ── */
+.action-block{
+  background:linear-gradient(135deg,rgba(184,137,43,.08),rgba(184,137,43,.02));
+  border:1px solid rgba(184,137,43,.25);border-radius:var(--r);padding:13px;
+  margin-bottom:12px;
+}
+.action-block-h{font-family:var(--mono);font-size:0.6rem;letter-spacing:1.5px;text-transform:uppercase;
+  color:var(--gold);font-weight:700;margin-bottom:6px}
+.action-block-b{font-family:var(--body);font-size:0.92rem;color:var(--text);line-height:1.5}
+
+/* ── PRICE PILL ── */
+.price-pill{display:inline-flex;gap:4px;align-items:center;background:var(--bg3);
+  padding:3px 8px;border-radius:10px;font-family:var(--mono);font-size:0.62rem}
+.price-pill b{color:var(--text)}
+.price-pill .lbl{color:var(--text3);font-size:0.55rem;letter-spacing:.5px;text-transform:uppercase}
+
+/* ── INDEX TABLE ── */
+.idx-row{display:grid;grid-template-columns:80px 1.1fr 100px 1.5fr 100px 130px 90px 100px;
+  gap:10px;align-items:center;padding:10px 12px;border-bottom:1px solid var(--border);
+  font-family:var(--mono);font-size:0.74rem;cursor:pointer;transition:all .12s}
+.idx-row:hover{background:var(--bg3)}
+.idx-row.h{font-size:0.58rem;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;
+  color:var(--text3);background:var(--bg3);cursor:default}
+.idx-row.h:hover{background:var(--bg3)}
+@media(max-width:1100px){.idx-row{grid-template-columns:1fr;gap:6px}.idx-row.h{display:none}}
+
+/* ── SNAPSHOT TABLE ── */
+.snap-row{display:grid;grid-template-columns:90px 90px 100px 1.5fr 80px;
+  gap:8px;align-items:center;padding:7px 10px;border-bottom:1px solid var(--border);
+  font-family:var(--mono);font-size:0.72rem}
+.snap-row.h{font-size:0.56rem;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;color:var(--text3)}
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header class="hdr">
+  <div class="logo">TRADE<span style="color:var(--text2)">DESK</span> <em>v3 LIGHT</em></div>
+  <nav class="nav">
+    <button class="nb on" onclick="nav('dashboard',this)">📊 Dashboard</button>
+    <button class="nb" onclick="nav('companies',this)">🏢 Companies</button>
+    <button class="nb" onclick="nav('trades',this)">📋 All Trades</button>
+    <button class="nb" onclick="nav('executed',this)">✅ Executed</button>
+    <button class="nb" onclick="nav('waitlist',this)">⏳ Waitlisted</button>
+    <button class="nb" onclick="nav('advisor',this)">👤 Advisors</button>
+    <button class="nb" onclick="nav('ohlc',this)">📈 OHLC</button>
+  </nav>
+  <div class="hdr-end">
+    <div class="gs-dot" id="gsDot"></div>
+    <span class="gs-lbl" id="gsLbl">No Sheets</span>
+    <button class="btn-xs" onclick="openGS()">⚙ Sheets</button>
+    <button class="btn-xs" onclick="gsPush()" title="Push all data → Google Sheets">↑ Push</button>
+    <button class="btn-xs" onclick="gsPull()" title="Pull & merge ← Google Sheets">↓ Pull</button>
+    <button class="btn-xs" onclick="exportAll()">↓ Export</button>
+    <button class="btn-xs" onclick="backupAll()">💾 Backup</button>
+  </div>
+</header>
+
+<!-- LIGHTBOX -->
+<div id="lightbox" onclick="closeLB()">
+  <span class="lb-close">✕</span>
+  <img id="lbImg" src="" alt="">
+  <div class="lb-cap" id="lbCap"></div>
+</div>
+
+<!-- NOTIFY -->
+<div id="nfy"></div>
+
+<div class="main">
+
+<!-- ════════ DASHBOARD ════════ -->
+<div class="page on" id="pg-dashboard">
+  <div class="ph"><div class="ph-title"><h1>TRADE <span>DESK</span></h1>
+    <p>Full portfolio overview · All advisors · All timeframes</p></div></div>
+  <div class="tiles" id="dash-tiles"></div>
+  <div class="g3" style="margin-bottom:14px">
+    <div class="card" id="dash-tf"></div>
+    <div class="card" id="dash-adv-snap"></div>
+    <div class="card" id="dash-hold"></div>
+  </div>
+  <div class="g2" style="margin-bottom:14px">
+    <div class="card" id="dash-followups"></div>
+    <div class="card" id="dash-actions"></div>
+  </div>
+  <div class="g2">
+    <div class="card" id="dash-recent"></div>
+    <div class="card xirr-panel" id="dash-xirr"></div>
+  </div>
+</div>
+
+<!-- ════════ COMPANIES INDEX ════════ -->
+<div class="page" id="pg-companies">
+  <div class="ph">
+    <div class="ph-title"><h1>COMPANY <span>Index</span></h1>
+      <p>Research repository · Action plans · Files · Notes — single jump-off point</p></div>
+  </div>
+  <div class="tb">
+    <button class="btn btn-g" onclick="openCompanyModal()">+ Add Company</button>
+    <button class="btn btn-s" onclick="exportCompanies()">↓ Export</button>
+    <div class="sp"></div>
+    <select id="co-status-f" onchange="renderCompanies()" style="width:auto">
+      <option value="">All Status</option>
+      <option value="studying">📚 Studying</option>
+      <option value="watchlist">👁 Watchlist</option>
+      <option value="bought">💰 Bought</option>
+      <option value="hold">⏸ Hold</option>
+      <option value="avoid">🚫 Avoid</option>
+    </select>
+    <select id="co-sort" onchange="renderCompanies()" style="width:auto">
+      <option value="updated">Sort: Last Updated</option>
+      <option value="ticker">Sort: Ticker A→Z</option>
+      <option value="status">Sort: Status</option>
+      <option value="files">Sort: Most Files</option>
+    </select>
+    <select id="co-view" onchange="renderCompanies()" style="width:auto">
+      <option value="cards">📇 Cards</option>
+      <option value="index">📑 Index Table</option>
+    </select>
+    <input type="text" id="co-srch" placeholder="Search ticker / name…" oninput="renderCompanies()" style="width:160px">
+  </div>
+  <div class="tiles" id="co-tiles"></div>
+  <div id="co-content"></div>
+</div>
+
+<!-- ════════ COMPANY DETAIL ════════ -->
+<div class="page" id="pg-company-detail">
+  <div id="cd-body"></div>
+</div>
+
+<!-- ════════ ALL TRADES ════════ -->
+<div class="page" id="pg-trades">
+  <div class="ph"><div class="ph-title"><h1>ALL <span>Trades</span></h1><p>Executed + Waitlisted · Full history</p></div></div>
+  <div class="tb">
+    <button class="btn btn-g" onclick="openTradeModal()">+ New Trade</button>
+    <button class="btn btn-s" onclick="doImport('trades')">↑ Import CSV/XLSX</button>
+    <button class="btn btn-s" onclick="exportData('trades')">↓ Export</button>
+    <div class="sp"></div>
+    <select id="tf-filter" onchange="renderTrades()" style="width:auto">
+      <option value="">All Timeframes</option>
+      <option value="week">Weekly</option><option value="month">Monthly</option>
+      <option value="quarter">Quarterly</option><option value="year">Yearly</option>
+      <option value="longterm">Long-term</option>
+    </select>
+    <select id="st-filter" onchange="renderTrades()" style="width:auto">
+      <option value="">All Status</option>
+      <option value="waitlisted">Waitlisted</option>
+      <option value="open">Open/Active</option>
+      <option value="hit">Target Hit</option>
+      <option value="partial">Partial Exit</option>
+      <option value="sl">SL Hit</option>
+      <option value="miss">Missed</option>
+    </select>
+    <select id="adv-filter" onchange="renderTrades()" style="width:auto"></select>
+    <input type="text" id="srch" placeholder="Ticker / name…" oninput="renderTrades()" style="width:130px">
+  </div>
+  <div class="tiles" id="trades-tiles" style="margin-bottom:12px"></div>
+  <div class="card">
+    <div class="tw"><table id="tbl-trades">
+      <thead><tr>
+        <th>Date</th><th>Ticker</th><th>Company</th><th>Advisor</th>
+        <th>Type</th><th>TF</th>
+        <th>Buy Px</th><th>Qty</th><th>Buy Date</th>
+        <th>SL</th><th>T1</th><th>T2</th>
+        <th>Sell Px</th><th>Sell Date</th>
+        <th>CMP</th><th>P&amp;L ₹</th><th>P&amp;L %</th>
+        <th>CAGR%</th><th>Days</th>
+        <th>Chart</th><th>Status</th><th>Actions</th>
+      </tr></thead>
+      <tbody id="trades-body"></tbody>
+    </table></div>
+  </div>
+</div>
+
+<!-- ════════ EXECUTED ════════ -->
+<div class="page" id="pg-executed">
+  <div class="ph"><div class="ph-title"><h1>EXECUTED <span>Trades</span></h1>
+    <p>Bought &amp; tracked · P&amp;L · XIRR · CAGR · Avg holding</p></div></div>
+  <div class="tb">
+    <button class="btn btn-g" onclick="openTradeModal('open')">+ New Buy</button>
+    <button class="btn btn-s" onclick="exportData('executed')">↓ Export</button>
+    <div class="sp"></div>
+    <select id="exec-adv" onchange="renderExecuted()" style="width:auto"></select>
+    <select id="exec-st" onchange="renderExecuted()" style="width:auto">
+      <option value="">All</option><option value="open">Open</option>
+      <option value="hit">Target Hit</option><option value="partial">Partial</option>
+      <option value="sl">SL Hit</option>
+    </select>
+  </div>
+  <div class="tiles" id="exec-tiles"></div>
+  <div class="card" style="margin-bottom:14px">
+    <div class="card-hd">Executed Trades</div>
+    <div class="tw"><table>
+      <thead><tr>
+        <th>Ticker</th><th>Company</th><th>Advisor</th>
+        <th>Qty</th><th>Buy Px</th><th>Buy Date</th>
+        <th>SL</th><th>T1</th><th>T2</th>
+        <th>Sell Px</th><th>Sell Date</th>
+        <th>CMP</th><th>Invested ₹</th>
+        <th>Curr Val ₹</th><th>P&amp;L ₹</th><th>P&amp;L %</th>
+        <th>CAGR%</th><th>Days Held</th><th>Chart</th><th>Status</th><th>Actions</th>
+      </tr></thead>
+      <tbody id="exec-body"></tbody>
+    </table></div>
+  </div>
+  <div class="g2">
+    <div class="card xirr-panel" id="exec-xirr"></div>
+    <div class="card" id="exec-holding"></div>
+  </div>
+</div>
+
+<!-- ════════ WAITLISTED ════════ -->
+<div class="page" id="pg-waitlist">
+  <div class="ph"><div class="ph-title"><h1>WAIT<span>listed</span></h1>
+    <p>Shortlisted ideas · Entry zones · Thesis tracking</p></div></div>
+  <div class="tb">
+    <button class="btn btn-g" onclick="openTradeModal('waitlisted')">+ Add to Waitlist</button>
+    <button class="btn btn-s" onclick="exportData('waitlisted')">↓ Export</button>
+    <div class="sp"></div>
+    <select id="wl-adv" onchange="renderWaitlist()" style="width:auto"></select>
+    <select id="wl-tf" onchange="renderWaitlist()" style="width:auto">
+      <option value="">All TF</option>
+      <option value="week">Weekly</option><option value="month">Monthly</option>
+      <option value="quarter">Quarterly</option><option value="year">Yearly</option>
+      <option value="longterm">Long-term</option>
+    </select>
+    <input type="text" id="wl-srch" placeholder="Search…" oninput="renderWaitlist()" style="width:120px">
+  </div>
+  <div class="tiles" id="wl-tiles"></div>
+  <div class="card">
+    <div class="tw"><table>
+      <thead><tr>
+        <th>Shortlisted</th><th>Ticker</th><th>Company</th><th>Advisor</th><th>TF</th>
+        <th>CMP</th><th>Entry Low</th><th>Entry High</th>
+        <th>T1</th><th>T2</th><th>SL</th>
+        <th>Upside%</th><th>Risk%</th><th>R:R</th>
+        <th>Horizon</th><th>Notes</th><th>Chart</th><th>Actions</th>
+      </tr></thead>
+      <tbody id="wl-body"></tbody>
+    </table></div>
+  </div>
+</div>
+
+<!-- ════════ ADVISORS ════════ -->
+<div class="page" id="pg-advisor">
+  <div class="ph"><div class="ph-title"><h1>ADVISOR <span>Analytics</span></h1>
+    <p>Performance by source · Hit rate · XIRR · Avg return</p></div></div>
+  <div class="tb">
+    <button class="btn btn-g" onclick="openAdvModal()">+ Add Advisor</button>
+    <div class="sp"></div>
+  </div>
+  <div class="adv-grid" id="adv-grid"></div>
+  <div class="card">
+    <div class="card-hd">Advisor Comparison Table</div>
+    <div class="tw"><table>
+      <thead><tr>
+        <th>Advisor</th><th>Type</th><th>Total Picks</th>
+        <th>Executed</th><th>Waitlisted</th>
+        <th>Hits</th><th>SL/Miss</th><th>Hit Rate</th>
+        <th>Avg P&amp;L%</th><th>XIRR%</th>
+        <th>Best Trade</th><th>Worst Trade</th><th>Avg Hold Days</th>
+      </tr></thead>
+      <tbody id="adv-body"></tbody>
+    </table></div>
+  </div>
+</div>
+
+<!-- ════════ OHLC ════════ -->
+<div class="page" id="pg-ohlc">
+  <div class="ph"><div class="ph-title"><h1>OHLC <span>Tracker</span></h1>
+    <p>Daily price data · Range · Change monitoring</p></div></div>
+  <div class="tb">
+    <button class="btn btn-g" onclick="openOHLCModal()">+ Add Entry</button>
+    <button class="btn btn-s" onclick="doImport('ohlc')">↑ Import CSV/XLSX</button>
+    <button class="btn btn-s" onclick="exportData('ohlc')">↓ Export</button>
+    <div class="sp"></div>
+    <input type="date" id="ohlc-from" onchange="renderOHLC()">
+    <input type="date" id="ohlc-to" onchange="renderOHLC()">
+    <input type="text" id="ohlc-srch" placeholder="Ticker…" oninput="renderOHLC()" style="width:110px">
+  </div>
+  <div class="tiles" id="ohlc-tiles"></div>
+  <div class="card">
+    <div class="tw"><table>
+      <thead><tr>
+        <th>Date</th><th>Ticker</th><th>Name</th>
+        <th>Open</th><th>High</th><th>Low</th><th>Close</th>
+        <th>Volume</th><th>Chg%</th><th>Range%</th><th>Notes</th><th>Act</th>
+      </tr></thead>
+      <tbody id="ohlc-body"></tbody>
+    </table></div>
+  </div>
+</div>
+
+</div><!-- /main -->
+
+<!-- ════════ TRADE MODAL ════════ -->
+<div class="ov" id="trade-modal">
+  <div class="modal">
+    <div class="modal-t" id="tm-title">ADD TRADE</div>
+    <div class="modal-s" id="tm-sub">Fill in trade details · Ticker is required</div>
+    <input type="hidden" id="tm-id">
+
+    <div class="fr">
+      <div class="fg"><label class="fl">Status</label>
+        <select id="tm-status" onchange="toggleTradeFields()">
+          <option value="waitlisted">⏳ Waitlisted</option>
+          <option value="open">🟢 Open / Active Buy</option>
+          <option value="hit">✅ Target Hit</option>
+          <option value="partial">🟡 Partial Exit</option>
+          <option value="sl">🔴 SL Hit</option>
+          <option value="miss">⚫ Missed</option>
+        </select>
+      </div>
+      <div class="fg"><label class="fl">Direction</label>
+        <select id="tm-dir"><option value="buy">Buy / Long</option><option value="sell">Short / Sell</option></select>
+      </div>
+      <div class="fg"><label class="fl">Timeframe</label>
+        <select id="tm-tf">
+          <option value="week">Weekly</option><option value="month">Monthly</option>
+          <option value="quarter">Quarterly</option><option value="year">Yearly</option>
+          <option value="longterm">Long-term</option>
+        </select>
+      </div>
+      <div class="fg"><label class="fl">Advisor / Source</label>
+        <select id="tm-adv"></select>
+      </div>
+    </div>
+
+    <div class="frsect">
+      <div class="frsect-title">📌 Stock Details</div>
+      <div class="fr">
+        <div class="fg"><label class="fl">Ticker / Symbol *</label>
+          <input type="text" id="tm-ticker" placeholder="RELIANCE" style="text-transform:uppercase" oninput="autofillFromTicker()" list="ticker-list">
+          <datalist id="ticker-list"></datalist>
+        </div>
+        <div class="fg"><label class="fl">Company Name</label><input type="text" id="tm-name" placeholder="Reliance Industries Ltd"></div>
+        <div class="fg"><label class="fl">Sector</label><input type="text" id="tm-sector" placeholder="Energy"></div>
+        <div class="fg"><label class="fl">Shortlist / Idea Date</label><input type="date" id="tm-date"></div>
+      </div>
+    </div>
+
+    <div class="frsect" id="buy-sect">
+      <div class="frsect-title">🟢 Buy / Entry Details</div>
+      <div class="fr">
+        <div class="fg"><label class="fl">Buy Price ₹</label><input type="number" id="tm-buy" placeholder="0.00" step="0.01" oninput="calcTrade()"></div>
+        <div class="fg"><label class="fl">Quantity</label><input type="number" id="tm-qty" placeholder="100" step="1" oninput="calcTrade()"></div>
+        <div class="fg"><label class="fl">Buy Date</label><input type="date" id="tm-buydate"></div>
+        <div class="fg"><label class="fl">Brokerage / Charges ₹</label><input type="number" id="tm-charges" placeholder="0" step="0.01" value="0" oninput="calcTrade()"></div>
+      </div>
+      <div class="fr3">
+        <div class="fg"><label class="fl">Invested ₹ (auto)</label><input type="text" id="tm-inv" readonly placeholder="auto"></div>
+        <div class="fg"><label class="fl">Current Value ₹ (auto)</label><input type="text" id="tm-curr" readonly placeholder="auto"></div>
+        <div class="fg"><label class="fl">P&amp;L ₹ (auto)</label><input type="text" id="tm-livePnl" readonly placeholder="auto"></div>
+      </div>
+    </div>
+
+    <div class="frsect">
+      <div class="frsect-title">🎯 Targets &amp; Stop Loss</div>
+      <div class="fr">
+        <div class="fg"><label class="fl">CMP / Current Price ₹</label><input type="number" id="tm-cmp" placeholder="0.00" step="0.01" oninput="calcTrade()"></div>
+        <div class="fg"><label class="fl">Stop Loss ₹</label><input type="number" id="tm-sl" placeholder="0.00" step="0.01" oninput="calcTrade()"></div>
+        <div class="fg"><label class="fl">Target 1 ₹</label><input type="number" id="tm-t1" placeholder="0.00" step="0.01" oninput="calcTrade()"></div>
+        <div class="fg"><label class="fl">Target 2 ₹</label><input type="number" id="tm-t2" placeholder="0.00" step="0.01" oninput="calcTrade()"></div>
+        <div class="fg"><label class="fl">Entry Zone Low ₹</label><input type="number" id="tm-entryLow" placeholder="0.00" step="0.01"></div>
+        <div class="fg"><label class="fl">Entry Zone High ₹</label><input type="number" id="tm-entryHigh" placeholder="0.00" step="0.01"></div>
+      </div>
+      <div class="fr3">
+        <div class="fg"><label class="fl">Upside T1 %</label><input type="text" id="tm-up1" readonly placeholder="auto"></div>
+        <div class="fg"><label class="fl">Risk %</label><input type="text" id="tm-risk" readonly placeholder="auto"></div>
+        <div class="fg"><label class="fl">Risk : Reward</label><input type="text" id="tm-rr" readonly placeholder="auto"></div>
+      </div>
+    </div>
+
+    <div class="frsect" id="sell-sect">
+      <div class="frsect-title">🔴 Sell / Exit Details</div>
+      <div class="fr">
+        <div class="fg"><label class="fl">Sell Price ₹</label><input type="number" id="tm-sell" placeholder="0.00" step="0.01" oninput="calcTrade()"></div>
+        <div class="fg"><label class="fl">Sell Date</label><input type="date" id="tm-selldate"></div>
+        <div class="fg"><label class="fl">Partial Qty Sold</label><input type="number" id="tm-sqty" placeholder="leave blank if full exit"></div>
+        <div class="fg"><label class="fl">P&amp;L ₹ (auto)</label><input type="text" id="tm-pnl" readonly></div>
+      </div>
+    </div>
+
+    <div class="frsect">
+      <div class="frsect-title">📸 Charts &amp; Notes</div>
+      <div class="fr2">
+        <div class="fg">
+          <label class="fl">Chart Images (multiple)</label>
+          <div class="imgzone" onclick="document.getElementById('img-input').click()">
+            📈 Click to upload chart screenshots
+            <input type="file" id="img-input" accept="image/*" multiple style="display:none" onchange="handleImages(event)">
+          </div>
+          <div class="img-preview-wrap" id="img-previews"></div>
+          <input type="hidden" id="tm-images" value="[]">
+        </div>
+        <div class="fg">
+          <label class="fl">Notes / Thesis / Future Reference</label>
+          <textarea id="tm-notes" rows="5" placeholder="Entry rationale, key levels, news catalyst, pattern, future action plan…" style="resize:vertical"></textarea>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal-ft">
+      <button class="btn btn-s" onclick="closeModal('trade-modal')">Cancel</button>
+      <button class="btn btn-g" onclick="saveTrade()">💾 Save Trade</button>
+    </div>
+  </div>
+</div>
+
+<!-- ════════ QUICK CLOSE MODAL ════════ -->
+<div class="ov" id="close-modal">
+  <div class="modal" style="max-width:540px">
+    <div class="modal-t">CLOSE TRADE</div>
+    <div class="modal-s" id="cm-sub">Enter exit price &amp; date</div>
+    <input type="hidden" id="cm-id">
+    <div id="cm-summary" style="background:var(--bg3);padding:11px;border-radius:var(--r);margin-bottom:14px;font-family:var(--mono);font-size:0.7rem;line-height:1.7"></div>
+    <div class="fr">
+      <div class="fg"><label class="fl">Exit Reason</label>
+        <select id="cm-reason">
+          <option value="hit">✅ Target Hit</option>
+          <option value="partial">🟡 Partial Exit</option>
+          <option value="sl">🔴 SL Hit</option>
+          <option value="manual">📤 Manual Exit</option>
+        </select>
+      </div>
+      <div class="fg"><label class="fl">Sell Price ₹ *</label>
+        <input type="number" id="cm-sell" step="0.01" oninput="calcCloseLive()" placeholder="0.00"></div>
+      <div class="fg"><label class="fl">Sell Date</label><input type="date" id="cm-selldate"></div>
+      <div class="fg"><label class="fl">Qty Sold (blank=all)</label><input type="number" id="cm-sqty" placeholder="all"></div>
+    </div>
+    <div class="fr2">
+      <div class="fg"><label class="fl">P&amp;L ₹ (auto)</label><input type="text" id="cm-pnl" readonly></div>
+      <div class="fg"><label class="fl">Return % (auto)</label><input type="text" id="cm-pnlPct" readonly></div>
+    </div>
+    <div class="fg" style="margin-top:8px">
+      <label class="fl">Exit Note (optional)</label>
+      <textarea id="cm-note" rows="2" placeholder="Why exited? Lesson learned?"></textarea>
+    </div>
+    <div style="background:rgba(184,137,43,.08);border:1px solid rgba(184,137,43,.2);border-radius:var(--r);padding:10px;margin-top:10px;font-family:var(--mono);font-size:0.66rem;color:var(--text2);line-height:1.6">
+      💡 After closing, you can track <b>missed opportunity</b> by adding CMP snapshots at +1 week, +1 month, +3 months from the company page.
+    </div>
+    <div class="modal-ft">
+      <button class="btn btn-s" onclick="closeModal('close-modal')">Cancel</button>
+      <button class="btn btn-g" onclick="saveClose()">🔒 Close Trade</button>
+    </div>
+  </div>
+</div>
+
+<!-- ════════ CMP SNAPSHOT MODAL ════════ -->
+<div class="ov" id="snap-modal">
+  <div class="modal" style="max-width:560px">
+    <div class="modal-t">CMP FOLLOW-UP</div>
+    <div class="modal-s" id="sm-sub">Track missed opportunity / continued performance</div>
+    <input type="hidden" id="sm-id">
+    <input type="hidden" id="sm-tradeId">
+    <input type="hidden" id="sm-ticker">
+    <div id="sm-context" style="background:var(--bg3);padding:11px;border-radius:var(--r);margin-bottom:14px;font-family:var(--mono);font-size:0.7rem;line-height:1.6"></div>
+    <div class="fr">
+      <div class="fg"><label class="fl">Snapshot Label</label>
+        <select id="sm-label">
+          <option value="+1 week">+1 Week</option>
+          <option value="+2 weeks">+2 Weeks</option>
+          <option value="+1 month">+1 Month</option>
+          <option value="+3 months">+3 Months</option>
+          <option value="+6 months">+6 Months</option>
+          <option value="+1 year">+1 Year</option>
+          <option value="custom">Custom</option>
+        </select>
+      </div>
+      <div class="fg"><label class="fl">Date</label><input type="date" id="sm-date"></div>
+      <div class="fg"><label class="fl">CMP at this date ₹ *</label><input type="number" id="sm-cmp" step="0.01" oninput="calcSnap()"></div>
+    </div>
+    <div class="fr2">
+      <div class="fg"><label class="fl">Move from Reference (auto)</label><input type="text" id="sm-move" readonly></div>
+      <div class="fg"><label class="fl">Missed P&amp;L ₹ (auto)</label><input type="text" id="sm-missed" readonly></div>
+    </div>
+    <div class="fg" style="margin-top:8px">
+      <label class="fl">Observation Note</label>
+      <textarea id="sm-note" rows="2" placeholder="What happened after exit/idea? Lesson?"></textarea>
+    </div>
+    <div class="modal-ft">
+      <button class="btn btn-s" onclick="closeModal('snap-modal')">Cancel</button>
+      <button class="btn btn-g" onclick="saveSnap()">📌 Save Snapshot</button>
+    </div>
+  </div>
+</div>
+
+<!-- ════════ COMPANY MODAL ════════ -->
+<div class="ov" id="co-modal">
+  <div class="modal" style="max-width:680px">
+    <div class="modal-t" id="cm2-title">ADD COMPANY</div>
+    <div class="modal-s">Research entry · Action plan · Notes</div>
+    <input type="hidden" id="co-id">
+    <div class="fr">
+      <div class="fg"><label class="fl">Ticker *</label>
+        <input type="text" id="co-ticker" placeholder="RELIANCE" style="text-transform:uppercase">
+      </div>
+      <div class="fg"><label class="fl">Company Name</label>
+        <input type="text" id="co-name" placeholder="Reliance Industries Ltd">
+      </div>
+      <div class="fg"><label class="fl">Sector</label>
+        <input type="text" id="co-sector" placeholder="Energy">
+      </div>
+      <div class="fg"><label class="fl">Status</label>
+        <select id="co-status">
+          <option value="studying">📚 Studying</option>
+          <option value="watchlist">👁 Watchlist</option>
+          <option value="bought">💰 Bought</option>
+          <option value="hold">⏸ Hold</option>
+          <option value="avoid">🚫 Avoid</option>
+        </select>
+      </div>
+    </div>
+    <div class="frsect">
+      <div class="frsect-title">📋 Action Plan</div>
+      <div class="fr">
+        <div class="fg"><label class="fl">Buy Below ₹</label><input type="number" id="co-buyBelow" step="0.01" placeholder="2400"></div>
+        <div class="fg"><label class="fl">Sell Above ₹</label><input type="number" id="co-sellAbove" step="0.01" placeholder="2800"></div>
+        <div class="fg"><label class="fl">Stop Loss ₹</label><input type="number" id="co-sl" step="0.01" placeholder="2300"></div>
+        <div class="fg"><label class="fl">Hold Till</label><input type="date" id="co-holdTill"></div>
+      </div>
+      <div class="fg" style="margin-top:6px"><label class="fl">Action Summary (one-line, shown on index)</label>
+        <input type="text" id="co-action" placeholder="e.g. Buy at 2400-2450, T1 2700, SL 2300 — wait for breakout above 2480">
+      </div>
+    </div>
+    <div class="fg"><label class="fl">Research Notes (longer)</label>
+      <textarea id="co-notes" rows="4" placeholder="Why interested · key drivers · risks · catalysts · news · sources…" style="resize:vertical"></textarea>
+    </div>
+    <div class="modal-ft">
+      <button class="btn btn-r" id="co-del-btn" onclick="delCompanyConfirm()" style="margin-right:auto;display:none">🗑 Delete</button>
+      <button class="btn btn-s" onclick="closeModal('co-modal')">Cancel</button>
+      <button class="btn btn-g" onclick="saveCompany()">💾 Save Company</button>
+    </div>
+  </div>
+</div>
+
+<!-- ════════ OHLC MODAL ════════ -->
+<div class="ov" id="ohlc-modal">
+  <div class="modal" style="max-width:560px">
+    <div class="modal-t">OHLC ENTRY</div>
+    <div class="modal-s">Daily price data entry</div>
+    <input type="hidden" id="om-id">
+    <div class="fr">
+      <div class="fg"><label class="fl">Date</label><input type="date" id="om-date"></div>
+      <div class="fg"><label class="fl">Ticker</label><input type="text" id="om-ticker" placeholder="NIFTY50" style="text-transform:uppercase"></div>
+      <div class="fg"><label class="fl">Name</label><input type="text" id="om-name"></div>
+    </div>
+    <div class="fr">
+      <div class="fg"><label class="fl">Open</label><input type="number" id="om-open" step="0.01"></div>
+      <div class="fg"><label class="fl">High</label><input type="number" id="om-high" step="0.01"></div>
+      <div class="fg"><label class="fl">Low</label><input type="number" id="om-low" step="0.01"></div>
+      <div class="fg"><label class="fl">Close</label><input type="number" id="om-close" step="0.01"></div>
+    </div>
+    <div class="fr2">
+      <div class="fg"><label class="fl">Volume</label><input type="number" id="om-vol"></div>
+      <div class="fg"><label class="fl">Notes</label><input type="text" id="om-notes"></div>
+    </div>
+    <div class="modal-ft">
+      <button class="btn btn-s" onclick="closeModal('ohlc-modal')">Cancel</button>
+      <button class="btn btn-g" onclick="saveOHLC()">Save</button>
+    </div>
+  </div>
+</div>
+
+<!-- ════════ ADVISOR MODAL ════════ -->
+<div class="ov" id="adv-modal">
+  <div class="modal" style="max-width:480px">
+    <div class="modal-t">ADVISOR / SOURCE</div>
+    <div class="modal-s">Track who suggested or where you found this</div>
+    <input type="hidden" id="am-id">
+    <div class="fr2">
+      <div class="fg"><label class="fl">Name</label><input type="text" id="am-name" placeholder="HDFC Sec / Sudarshan Sukhani / Self"></div>
+      <div class="fg"><label class="fl">Type</label>
+        <select id="am-type">
+          <option value="self">Self</option>
+          <option value="broker">Broker</option>
+          <option value="research">Research House</option>
+          <option value="tipster">Tipster / Influencer</option>
+          <option value="other">Other</option>
+        </select>
+      </div>
+    </div>
+    <div class="fg" style="margin-bottom:10px"><label class="fl">Notes / Description</label>
+      <input type="text" id="am-notes" placeholder="optional"></div>
+    <div class="modal-ft">
+      <button class="btn btn-s" onclick="closeModal('adv-modal')">Cancel</button>
+      <button class="btn btn-g" onclick="saveAdvisor()">Save</button>
+    </div>
+  </div>
+</div>
+
+<!-- ════════ GS MODAL ════════ -->
+<div class="ov" id="gs-modal">
+  <div class="modal" style="max-width:560px">
+    <div class="modal-t">GOOGLE SHEETS SYNC</div>
+    <div class="modal-s">Row-per-record sync — no character limits</div>
+
+    <div style="background:rgba(184,137,43,.08);border:1px solid rgba(184,137,43,.2);border-radius:var(--r);padding:12px;margin-bottom:14px;font-family:var(--mono);font-size:0.67rem;color:var(--text2);line-height:1.9">
+      <strong style="color:var(--gold)">Required tabs in your Google Sheet:</strong><br>
+      <code>Trades</code> &nbsp;·&nbsp; <code>OHLC</code> &nbsp;·&nbsp; <code>Advisors</code> &nbsp;·&nbsp; <code>Companies</code><br><br>
+      <strong style="color:var(--gold)">Setup:</strong> Sheets API → API Key (read) + Service Account or Apps Script (write)<br>
+      For push-only: API Key is enough. For pull: use Apps Script web app URL below.
+    </div>
+
+    <div class="frsect" style="margin-bottom:10px">
+      <div class="frsect-title">① Read credentials (API Key)</div>
+      <div class="fg" style="margin-bottom:8px"><label class="fl">Sheet ID</label>
+        <input type="text" id="gs-id" placeholder="1BxiMVs0XRA5nFMdKvBdBZjgmUUqptlbs74OgVE2upms"></div>
+      <div class="fg"><label class="fl">API Key (for reading)</label>
+        <input type="password" id="gs-key" placeholder="AIzaSy…"></div>
+    </div>
+
+    <div class="frsect" style="margin-bottom:10px">
+      <div class="frsect-title">② Write endpoint (Apps Script Web App URL)</div>
+      <div class="fg" style="margin-bottom:6px"><label class="fl">Apps Script URL <span style="color:var(--text3);font-weight:400">(optional — enables push sync)</span></label>
+        <input type="text" id="gs-script-url" placeholder="https://script.google.com/macros/s/…/exec"></div>
+      <div style="font-family:var(--mono);font-size:0.61rem;color:var(--text3);line-height:1.7">
+        Deploy the provided Apps Script as a Web App → Anyone → Paste URL above.
+      </div>
+    </div>
+
+    <div class="fg" style="margin-bottom:12px"><label class="fl">Sync Mode</label>
+      <select id="gs-mode">
+        <option value="push">Push only → (local → Sheets)</option>
+        <option value="pull">Pull only ← (Sheets → local)</option>
+        <option value="both">Both directions</option>
+      </select>
+    </div>
+
+    <!-- Status line -->
+    <div id="gs-status-line" style="font-family:var(--mono);font-size:0.65rem;color:var(--text3);margin-bottom:10px;min-height:18px"></div>
+
+    <div class="modal-ft">
+      <button class="btn btn-s" onclick="closeModal('gs-modal')">Cancel</button>
+      <button class="btn btn-s" onclick="testGS()">🔗 Test</button>
+      <button class="btn btn-bl" onclick="gsPull()" id="gs-pull-btn" style="display:none">← Pull</button>
+      <button class="btn btn-gr" onclick="gsPush()" id="gs-push-btn" style="display:none">→ Push</button>
+      <button class="btn btn-g" onclick="saveGS()">Save</button>
+    </div>
+  </div>
+</div>
+
+<input type="file" id="imp-file" accept=".csv,.xlsx,.xls" style="display:none" onchange="handleImport(event)">
+<input type="file" id="co-file-input" multiple accept=".pdf,.doc,.docx,.jpg,.jpeg,.png,.gif,.webp,.txt,.xlsx,.xls,.csv" style="display:none" onchange="handleCompanyFiles(event)">
+<input type="file" id="restore-input" accept=".json" style="display:none" onchange="handleRestore(event)">
+
+<script>
+/* ══════════════════════════════════════════════════════════
+   DATA  — Backward compatible: old key tdpro2 still loads.
+   New companies/snapshots/closeNotes added without touching old data.
+   ══════════════════════════════════════════════════════════ */
+const DB = { trades:[], ohlc:[], advisors:[], gs:null, companies:[], snaps:[], closeNotes:[] };
+let importTarget = '';
+const ADV_COLORS = ['#b8892b','#138a4f','#2670bf','#7d5bc4','#0e9bb8','#c2353a','#d97706','#db2777'];
+
+function load(){
+  try{
+    const s = localStorage.getItem('tdpro2');
+    if(s){ const p=JSON.parse(s); Object.assign(DB,p); }
+  }catch(e){}
+  if(!DB.companies) DB.companies=[];
+  if(!DB.snaps) DB.snaps=[];
+  if(!DB.closeNotes) DB.closeNotes=[];
+  if(!DB.advisors.length) DB.advisors.push({id:'self',name:'Self',type:'self',notes:'My own research'});
+  // Auto-create company entries from existing trades (one-time backfill)
+  syncCompaniesFromTrades();
+  populateAdvSelects();
+  updateGSUI();
+}
+function save(){
+  try{ localStorage.setItem('tdpro2', JSON.stringify(DB)); }
+  catch(e){ notify('Storage full! Try removing old chart images or use Backup','err'); }
+}
+function uid(){ return Date.now().toString(36)+Math.random().toString(36).slice(2,7); }
+function today(){return new Date().toISOString().split('T')[0];}
+
+/* ══════════════════════════════════════════════════════════
+   INDEXEDDB — for company file attachments (PDFs, Word, JPGs)
+   Files are too big for localStorage, so we store them here.
+   ══════════════════════════════════════════════════════════ */
+let _idb=null;
+function openIDB(){
+  return new Promise((res,rej)=>{
+    if(_idb) return res(_idb);
+    const req=indexedDB.open('tdpro_files',1);
+    req.onupgradeneeded=()=>{
+      const db=req.result;
+      if(!db.objectStoreNames.contains('files')) db.createObjectStore('files',{keyPath:'id'});
+    };
+    req.onsuccess=()=>{_idb=req.result;res(_idb);};
+    req.onerror=()=>rej(req.error);
+  });
+}
+async function idbPut(file){
+  const db=await openIDB();
+  return new Promise((res,rej)=>{
+    const tx=db.transaction('files','readwrite');
+    tx.objectStore('files').put(file);
+    tx.oncomplete=()=>res(file);
+    tx.onerror=()=>rej(tx.error);
+  });
+}
+async function idbGet(id){
+  const db=await openIDB();
+  return new Promise((res,rej)=>{
+    const tx=db.transaction('files','readonly');
+    const req=tx.objectStore('files').get(id);
+    req.onsuccess=()=>res(req.result);
+    req.onerror=()=>rej(req.error);
+  });
+}
+async function idbDel(id){
+  const db=await openIDB();
+  return new Promise((res,rej)=>{
+    const tx=db.transaction('files','readwrite');
+    tx.objectStore('files').delete(id);
+    tx.oncomplete=()=>res();
+    tx.onerror=()=>rej(tx.error);
+  });
+}
+async function idbAll(){
+  const db=await openIDB();
+  return new Promise((res,rej)=>{
+    const tx=db.transaction('files','readonly');
+    const req=tx.objectStore('files').getAll();
+    req.onsuccess=()=>res(req.result||[]);
+    req.onerror=()=>rej(req.error);
+  });
+}
+
+/* ══════════════════════════════════════════════════════════
+   ADVISOR SELECTS
+   ══════════════════════════════════════════════════════════ */
+function populateAdvSelects(){
+  const opts = `<option value="">All Advisors</option>`+
+    DB.advisors.map(a=>`<option value="${a.id}">${a.name}</option>`).join('');
+  ['adv-filter','exec-adv','wl-adv'].forEach(id=>{
+    const el=document.getElementById(id);
+    if(el){ const v=el.value; el.innerHTML=opts; el.value=v; }
+  });
+  const tmOpts = DB.advisors.map(a=>`<option value="${a.id}">${a.name}</option>`).join('');
+  const tmAdv=document.getElementById('tm-adv');
+  if(tmAdv) tmAdv.innerHTML = tmOpts;
+  // Ticker datalist for autocomplete
+  const dl=document.getElementById('ticker-list');
+  if(dl){
+    const tickers=[...new Set([...DB.companies.map(c=>c.ticker),...DB.trades.map(t=>t.ticker)].filter(Boolean))];
+    dl.innerHTML=tickers.map(t=>`<option value="${t}">`).join('');
+  }
+}
+
+/* ══════════════════════════════════════════════════════════
+   NAVIGATION
+   ══════════════════════════════════════════════════════════ */
+function nav(name, btn){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('on'));
+  document.querySelectorAll('.nb').forEach(b=>b.classList.remove('on'));
+  document.getElementById('pg-'+name).classList.add('on');
+  if(btn) btn.classList.add('on');
+  const r = {
+    dashboard: renderDash,
+    companies: renderCompanies,
+    trades: ()=>{renderTradesStats();renderTrades();},
+    executed: renderExecuted,
+    waitlist: renderWaitlist,
+    advisor: renderAdvisors,
+    ohlc: ()=>{renderOHLCStats();renderOHLC();}
+  };
+  if(r[name]) r[name]();
+}
+
+/* ══════════════════════════════════════════════════════════
+   CALCULATIONS
+   ══════════════════════════════════════════════════════════ */
+function tradeMetrics(t){
+  const qty = +t.qty||0;
+  const buyP = +t.buy||0;
+  const sellP = +t.sell||0;
+  const cmp = +t.cmp||buyP||0;
+  const charges = +t.charges||0;
+  const invested = qty*buyP;
+  const isExited = sellP>0 && t.selldate;
+  const exitP = isExited ? sellP : cmp;
+  const currVal = qty*exitP;
+  const pnl = currVal - invested - charges;
+  const pnlPct = invested>0 ? pnl/invested*100 : 0;
+  const buyDate = t.buydate ? new Date(t.buydate) : null;
+  const sellDate = isExited&&t.selldate ? new Date(t.selldate) : new Date();
+  const days = buyDate ? Math.round((sellDate-buyDate)/864e5) : 0;
+  const years = days/365;
+  const cagr = (years>=1 && buyP>0 && exitP>0) ? (Math.pow(exitP/buyP,1/years)-1)*100 : null;
+  return {qty,buyP,sellP,cmp,invested,currVal,pnl,pnlPct,days,cagr,isExited,exitP};
+}
+
+function calcXIRR(trades){
+  const exTrades = trades.filter(t=>t.status!=='waitlisted'&&t.buy&&t.buydate);
+  if(!exTrades.length) return 0;
+  const cfs=[];
+  exTrades.forEach(t=>{
+    const qty=+t.qty||0,buyAmt=qty*(+t.buy||0)+(+t.charges||0);
+    if(buyAmt>0) cfs.push({d:new Date(t.buydate),a:-buyAmt});
+    if(t.sell&&t.selldate) cfs.push({d:new Date(t.selldate),a:qty*(+t.sell||0)});
+    else{ const cmp=+t.cmp||+t.buy||0; if(cmp) cfs.push({d:new Date(),a:qty*cmp}); }
+  });
+  if(cfs.length<2) return 0;
+  const base=Math.min(...cfs.map(c=>c.d));
+  const yrs=cfs.map(c=>(c.d-base)/3.156e10);
+  const npv=r=>cfs.reduce((s,c,i)=>s+c.a/Math.pow(1+r,yrs[i]),0);
+  let r=0.1;
+  for(let i=0;i<120;i++){
+    const nv=npv(r),dnv=cfs.reduce((s,c,i2)=>s-yrs[i2]*c.a/Math.pow(1+r,yrs[i2]+1),0);
+    if(Math.abs(dnv)<1e-10) break;
+    const nr=r-nv/dnv;
+    if(Math.abs(nr-r)<1e-9){r=nr;break;}
+    r=nr;if(r<-0.99){r=-0.99;break;}
+  }
+  return isFinite(r)?+(r*100).toFixed(2):0;
+}
+
+function avgHoldDays(trades){
+  const closed=trades.filter(t=>t.buydate&&t.selldate&&t.sell);
+  if(!closed.length) return 0;
+  const tot=closed.reduce((s,t)=>s+Math.round((new Date(t.selldate)-new Date(t.buydate))/864e5),0);
+  return Math.round(tot/closed.length);
+}
+
+/* ══════════════════════════════════════════════════════════
+   COMPANIES — auto-sync from trades + manual entries
+   ══════════════════════════════════════════════════════════ */
+function syncCompaniesFromTrades(){
+  const existing=new Set(DB.companies.map(c=>c.ticker));
+  const tickers=[...new Set(DB.trades.map(t=>t.ticker).filter(Boolean))];
+  tickers.forEach(tk=>{
+    if(!existing.has(tk)){
+      const sample=DB.trades.find(t=>t.ticker===tk);
+      DB.companies.push({
+        id:uid(),ticker:tk,name:sample.name||'',sector:sample.sector||'',
+        status:sample.status==='waitlisted'?'watchlist':(['hit','partial','open'].includes(sample.status)?'bought':'studying'),
+        action:'',buyBelow:'',sellAbove:'',sl:'',holdTill:'',
+        notes:sample.notes||'',
+        files:[],lastUpdated:sample.date||today(),createdAt:today()
+      });
+    }
+  });
+}
+
+function getCompanyByTicker(tk){
+  return DB.companies.find(c=>c.ticker===(tk||'').toUpperCase().trim());
+}
+
+function ensureCompany(tk,name,sector){
+  tk=(tk||'').toUpperCase().trim();
+  if(!tk) return null;
+  let c=getCompanyByTicker(tk);
+  if(!c){
+    c={id:uid(),ticker:tk,name:name||'',sector:sector||'',status:'studying',
+      action:'',buyBelow:'',sellAbove:'',sl:'',holdTill:'',
+      notes:'',files:[],lastUpdated:today(),createdAt:today()};
+    DB.companies.push(c);
+  }else{
+    if(name&&!c.name) c.name=name;
+    if(sector&&!c.sector) c.sector=sector;
+  }
+  return c;
+}
+
+function tradesForCompany(tk){
+  tk=(tk||'').toUpperCase().trim();
+  return DB.trades.filter(t=>(t.ticker||'').toUpperCase()===tk)
+    .sort((a,b)=>new Date(b.date||b.buydate||0)-new Date(a.date||a.buydate||0));
+}
+function snapsForTicker(tk){
+  tk=(tk||'').toUpperCase().trim();
+  return DB.snaps.filter(s=>s.ticker===tk).sort((a,b)=>new Date(b.date)-new Date(a.date));
+}
+
+/* ══════════════════════════════════════════════════════════
+   DASHBOARD
+   ══════════════════════════════════════════════════════════ */
+function renderDash(){
+  const T=DB.trades;
+  const exec=T.filter(t=>t.status!=='waitlisted');
+  const wait=T.filter(t=>t.status==='waitlisted');
+  const open=T.filter(t=>t.status==='open');
+  const hits=T.filter(t=>t.status==='hit').length;
+  const sl=T.filter(t=>t.status==='sl'||t.status==='miss').length;
+  const rate=(hits+sl)>0?Math.round(hits/(hits+sl)*100):0;
+  const xirr=calcXIRR(exec);
+  const avgDays=avgHoldDays(exec);
+
+  let totalInv=0,totalPnl=0;
+  exec.forEach(t=>{const m=tradeMetrics(t);totalInv+=m.invested;totalPnl+=m.pnl;});
+
+  document.getElementById('dash-tiles').innerHTML=`
+    ${tile('Companies',DB.companies.length,'Tracked','var(--gold)')}
+    ${tile('Total Trades',T.length,'All picks',ADV_COLORS[0])}
+    ${tile('Hit Rate',rate+'%','Of closed',rate>=50?'var(--green)':'var(--red)',rate)}
+    ${tile('Open',open.length,'Live positions','var(--blue)')}
+    ${tile('Waitlisted',wait.length,'Shortlisted','var(--purple)')}
+    ${tile('Targets Hit',hits,'','var(--green)')}
+    ${tile('SL / Miss',sl,'','var(--red)')}
+    ${tile('XIRR',xirr.toFixed(1)+'%','Annualised',xirr>=0?'var(--green)':'var(--red)')}
+    ${tile('Avg Hold',avgDays+'d','Closed','var(--cyan)')}
+    ${tile('Total P&L','₹'+fmtN(Math.round(totalPnl)),'',totalPnl>=0?'var(--green)':'var(--red)')}
+  `;
+
+  // Timeframe breakdown
+  const tfs=['week','month','quarter','year','longterm'];
+  const tfL={week:'Weekly',month:'Monthly',quarter:'Quarterly',year:'Yearly',longterm:'Long-term'};
+  document.getElementById('dash-tf').innerHTML=`<div class="card-hd">By Timeframe</div>`+
+    tfs.map(tf=>{
+      const p=T.filter(x=>x.tf===tf),h=p.filter(x=>x.status==='hit').length;
+      const m=p.filter(x=>x.status==='sl'||x.status==='miss').length;
+      const r=(h+m)>0?Math.round(h/(h+m)*100):0;
+      return `<div style="display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--border)">
+        <span class="badge b-${tf}" style="min-width:65px;text-align:center;font-size:0.55rem">${tfL[tf]}</span>
+        <div style="flex:1"><div style="display:flex;justify-content:space-between;font-family:var(--mono);font-size:0.66rem;margin-bottom:3px">
+          <span style="color:var(--text2)">${p.length} picks</span>
+          <span style="color:${r>=50?'var(--green)':'var(--red)'}">${r}%</span></div>
+          <div class="bar"><div class="bar-fill" style="width:${r}%;background:${r>=50?'var(--green)':'var(--red)'}"></div></div>
+        </div><span style="font-family:var(--mono);font-size:0.66rem;color:var(--green)">${h}✓</span>
+        <span style="font-family:var(--mono);font-size:0.66rem;color:var(--red)">${m}✗</span>
+      </div>`;
+    }).join('');
+
+  // Advisor snapshot
+  const advSnap = DB.advisors.slice(0,5).map(a=>{
+    const aT=T.filter(t=>t.advisor===a.id);
+    const aH=aT.filter(t=>t.status==='hit').length;
+    const aM=aT.filter(t=>t.status==='sl'||t.status==='miss').length;
+    const aR=(aH+aM)>0?Math.round(aH/(aH+aM)*100):0;
+    return `<div style="display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--border)">
+      <span style="font-family:var(--mono);font-size:0.72rem;font-weight:700;color:var(--gold);min-width:80px;overflow:hidden;text-overflow:ellipsis">${a.name}</span>
+      <div style="flex:1"><div class="bar"><div class="bar-fill" style="width:${aR}%"></div></div></div>
+      <span style="font-family:var(--mono);font-size:0.66rem;color:${aR>=50?'var(--green)':'var(--red)'}">${aR}%</span>
+      <span style="font-family:var(--mono);font-size:0.6rem;color:var(--text3)">${aT.length}p</span>
+    </div>`;
+  }).join('');
+  document.getElementById('dash-adv-snap').innerHTML=`<div class="card-hd">Advisor Snapshot</div>`+(advSnap||'<div class="empty"><div class="ic">👤</div>Add advisors</div>');
+
+  // Holding distribution
+  const closed=exec.filter(t=>t.buydate&&t.selldate&&t.sell);
+  const buckets=[0,0,0,0,0,0];const labels=['<7d','1-4w','1-3m','3-6m','6-12m','>1y'];
+  closed.forEach(t=>{
+    const d=Math.round((new Date(t.selldate)-new Date(t.buydate))/864e5);
+    if(d<7) buckets[0]++;else if(d<28) buckets[1]++;else if(d<90) buckets[2]++;
+    else if(d<180) buckets[3]++;else if(d<365) buckets[4]++;else buckets[5]++;
+  });
+  const mx=Math.max(...buckets,1);
+  document.getElementById('dash-hold').innerHTML=`<div class="card-hd">Holding Distribution <span style="color:var(--text2)">${avgDays}d avg</span></div>
+    <div class="hold-vis">${buckets.map((v,i)=>`<div style="display:flex;flex-direction:column;align-items:center;gap:3px;flex:1">
+      <div class="hold-bar" style="height:${Math.max(4,Math.round(v/mx*44))}px" title="${labels[i]}: ${v} trades"></div>
+      <div style="font-family:var(--mono);font-size:0.55rem;color:var(--text3);text-align:center">${labels[i]}</div>
+    </div>`).join('')}</div>`;
+
+  // CMP follow-up reminders
+  const followups=getDueFollowups();
+  document.getElementById('dash-followups').innerHTML=`<div class="card-hd">📌 CMP Follow-Up Reminders <span style="color:var(--text2)">${followups.length} due</span></div>`+
+    (followups.length?followups.slice(0,6).map(f=>`
+      <div style="display:flex;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid var(--border)">
+        <span style="font-family:var(--mono);font-size:0.72rem;font-weight:700;color:var(--gold);min-width:75px">${f.ticker}</span>
+        <span class="reminder due">${f.due}</span>
+        <span style="flex:1;font-family:var(--mono);font-size:0.65rem;color:var(--text2)">${f.reason}</span>
+        <button class="btn btn-s" style="padding:3px 8px;font-size:0.6rem" onclick="openSnapForTrade('${f.tradeId}','${f.suggestedLabel}')">Update CMP</button>
+      </div>`).join(''):'<div class="empty" style="padding:20px"><div class="ic">✓</div>No follow-ups due</div>');
+
+  // Action plan summary
+  const actCos=DB.companies.filter(c=>c.action&&c.action.trim()).slice(0,6);
+  document.getElementById('dash-actions').innerHTML=`<div class="card-hd">📋 Active Action Plans <span style="color:var(--text2)">${DB.companies.filter(c=>c.action&&c.action.trim()).length} total</span></div>`+
+    (actCos.length?actCos.map(c=>`
+      <div style="display:flex;align-items:flex-start;gap:8px;padding:7px 0;border-bottom:1px solid var(--border);cursor:pointer" onclick="openCompanyDetail('${c.ticker}')">
+        <span class="badge b-${c.status}" style="font-size:0.55rem;min-width:62px;text-align:center">${c.status}</span>
+        <span style="font-family:var(--mono);font-size:0.72rem;font-weight:700;color:var(--gold);min-width:75px">${c.ticker}</span>
+        <span style="flex:1;font-family:var(--mono);font-size:0.66rem;color:var(--text2);line-height:1.5">${c.action}</span>
+      </div>`).join(''):'<div class="empty" style="padding:20px"><div class="ic">📝</div>No action plans yet</div>');
+
+  // Recent
+  const recent=[...T].sort((a,b)=>new Date(b.date)-new Date(a.date)).slice(0,8);
+  document.getElementById('dash-recent').innerHTML=`<div class="card-hd">Recent Activity</div>`+
+    (recent.length?recent.map(t=>`<div style="display:flex;align-items:center;gap:7px;padding:6px 0;border-bottom:1px solid var(--border)">
+      <span class="badge b-${t.status}" style="font-size:0.55rem">${t.status}</span>
+      <span style="font-family:var(--mono);font-size:0.76rem;font-weight:700;color:var(--gold);cursor:pointer" onclick="openCompanyDetail('${t.ticker}')">${t.ticker}</span>
+      <span style="font-family:var(--mono);font-size:0.66rem;color:var(--text3);flex:1">${t.date||''}</span>
+      <span style="font-family:var(--mono);font-size:0.66rem;color:var(--text2)">${advName(t.advisor)}</span>
+    </div>`).join('') : '<div class="empty"><div class="ic">📋</div>No trades yet</div>');
+
+  // XIRR
+  document.getElementById('dash-xirr').innerHTML=`
+    <div style="font-family:var(--mono);font-size:0.6rem;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--text3);margin-bottom:8px">Portfolio XIRR</div>
+    <div class="xirr-big" style="color:${xirr>=0?'var(--green)':'var(--red)'}">${xirr.toFixed(2)}%</div>
+    <div style="font-family:var(--mono);font-size:0.66rem;color:var(--text3);margin-top:8px">Annualised return on all executed trades</div>
+    <div style="margin-top:12px;font-family:var(--mono);font-size:0.72rem;color:var(--text2)">
+      ${xirr>=20?'🟢 Outstanding':''}${xirr>=15&&xirr<20?'🟢 Excellent':''}
+      ${xirr>=10&&xirr<15?'🟡 Good':''}${xirr>=0&&xirr<10?'🟠 Average':''}
+      ${xirr<0?'🔴 Negative Returns':''}
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px">
+      <div style="background:var(--bg3);border-radius:4px;padding:10px">
+        <div style="font-family:var(--mono);font-size:0.58rem;color:var(--text3);text-transform:uppercase;letter-spacing:1px">Total Invested</div>
+        <div style="font-family:var(--display);font-size:1.4rem;color:var(--blue)">₹${fmtN(Math.round(totalInv))}</div>
+      </div>
+      <div style="background:var(--bg3);border-radius:4px;padding:10px">
+        <div style="font-family:var(--mono);font-size:0.58rem;color:var(--text3);text-transform:uppercase;letter-spacing:1px">Total P&amp;L</div>
+        <div style="font-family:var(--display);font-size:1.4rem;color:${totalPnl>=0?'var(--green)':'var(--red)'}">₹${fmtN(Math.round(totalPnl))}</div>
+      </div>
+    </div>`;
+}
+
+/* Find trades that need CMP follow-up snapshots */
+function getDueFollowups(){
+  const now=new Date();
+  const due=[];
+  // Closed trades - track post-exit performance
+  DB.trades.filter(t=>t.selldate&&['hit','sl','partial','miss'].includes(t.status)).forEach(t=>{
+    const sd=new Date(t.selldate);
+    const days=Math.round((now-sd)/864e5);
+    const existing=DB.snaps.filter(s=>s.tradeId===t.id);
+    const milestones=[{d:7,l:'+1 week'},{d:30,l:'+1 month'},{d:90,l:'+3 months'}];
+    milestones.forEach(m=>{
+      if(days>=m.d && !existing.find(s=>s.label===m.l)){
+        due.push({tradeId:t.id,ticker:t.ticker,due:m.l+' due',reason:'Post-exit tracking',suggestedLabel:m.l});
+      }
+    });
+  });
+  // Waitlisted trades older than 7d without snapshot
+  DB.trades.filter(t=>t.status==='waitlisted'&&t.date).forEach(t=>{
+    const sd=new Date(t.date);
+    const days=Math.round((now-sd)/864e5);
+    const existing=DB.snaps.filter(s=>s.tradeId===t.id);
+    const milestones=[{d:7,l:'+1 week'},{d:30,l:'+1 month'}];
+    milestones.forEach(m=>{
+      if(days>=m.d && !existing.find(s=>s.label===m.l)){
+        due.push({tradeId:t.id,ticker:t.ticker,due:m.l+' due',reason:'Shortlist tracking',suggestedLabel:m.l});
+      }
+    });
+  });
+  return due;
+}
+
+/* ══════════════════════════════════════════════════════════
+   ALL TRADES TABLE
+   ══════════════════════════════════════════════════════════ */
+function renderTradesStats(){
+  const T=DB.trades;
+  const exec=T.filter(t=>t.status!=='waitlisted');
+  const hits=T.filter(t=>t.status==='hit').length;
+  const sl=T.filter(t=>t.status==='sl'||t.status==='miss').length;
+  const rate=(hits+sl)>0?Math.round(hits/(hits+sl)*100):0;
+  document.getElementById('trades-tiles').innerHTML=`
+    ${tile('Total',T.length,'',ADV_COLORS[0])}
+    ${tile('Hit Rate',rate+'%','',rate>=50?'var(--green)':'var(--red)',rate)}
+    ${tile('Hits',hits,'','var(--green)')}
+    ${tile('SL/Miss',sl,'','var(--red)')}
+    ${tile('Executed',exec.length,'','var(--blue)')}
+    ${tile('Waitlisted',T.filter(t=>t.status==='waitlisted').length,'','var(--purple)')}
+  `;
+}
+
+function renderTrades(){
+  const tf=document.getElementById('tf-filter').value;
+  const st=document.getElementById('st-filter').value;
+  const adv=document.getElementById('adv-filter').value;
+  const srch=(document.getElementById('srch').value||'').toLowerCase();
+  let data=DB.trades.filter(t=>{
+    if(tf&&t.tf!==tf) return false;
+    if(st&&t.status!==st) return false;
+    if(adv&&t.advisor!==adv) return false;
+    if(srch&&!(t.ticker||'').toLowerCase().includes(srch)&&!(t.name||'').toLowerCase().includes(srch)) return false;
+    return true;
+  }).sort((a,b)=>new Date(b.date||0)-new Date(a.date||0));
+  const tbody=document.getElementById('trades-body');
+  if(!data.length){tbody.innerHTML=`<tr><td colspan="22"><div class="empty"><div class="ic">📋</div>No trades found</div></td></tr>`;return;}
+  tbody.innerHTML=data.map(t=>tradeRow(t)).join('');
+}
+
+function tradeRow(t){
+  const m=tradeMetrics(t);
+  const imgs=parseImgs(t.images);
+  const thumb=imgs.length?`<img class="chart-thumb" src="${imgs[0].src||imgs[0]}" onclick="openLB('${t.id}')" title="View chart">`:`<span class="no-chart">—</span>`;
+  const isOpen=t.status==='open';
+  return `<tr>
+    <td style="color:var(--text3);font-size:0.66rem">${t.date||'—'}</td>
+    <td style="color:var(--gold);font-weight:700;cursor:pointer" onclick="openCompanyDetail('${t.ticker}')">${t.ticker||'—'}</td>
+    <td style="color:var(--text2);max-width:110px;overflow:hidden;text-overflow:ellipsis">${t.name||'—'}</td>
+    <td style="color:var(--purple)">${advName(t.advisor)}</td>
+    <td><span class="badge ${t.dir==='buy'?'b-buy':'b-sell'}">${t.dir||'buy'}</span></td>
+    <td><span class="badge b-${t.tf||'month'}" style="font-size:0.55rem">${t.tf||'—'}</span></td>
+    <td>${fmt2(t.buy)}</td>
+    <td>${t.qty||'—'}</td>
+    <td style="color:var(--text3)">${t.buydate||'—'}</td>
+    <td class="r">${fmt2(t.sl)}</td>
+    <td class="g">${fmt2(t.t1)}</td>
+    <td class="g">${fmt2(t.t2)}</td>
+    <td class="${m.isExited?'':'bl'}">${m.isExited?fmt2(t.sell):'—'}</td>
+    <td style="color:var(--text3)">${t.selldate||'—'}</td>
+    <td>${fmt2(t.cmp)}</td>
+    <td class="${m.pnl>=0?'g':'r'}">${t.buy?'₹'+fmtN(Math.round(m.pnl)):'—'}</td>
+    <td class="${m.pnlPct>=0?'g':'r'}">${t.buy?m.pnlPct.toFixed(2)+'%':'—'}</td>
+    <td class="${m.cagr!=null?(m.cagr>=0?'g':'r'):''}">${m.cagr!=null?m.cagr.toFixed(2)+'%':(t.buy&&m.days>0?'<1Y':'—')}</td>
+    <td style="color:var(--text3)">${t.buydate?m.days+'d':'—'}</td>
+    <td>${thumb}</td>
+    <td><span class="badge b-${t.status}">${t.status}</span></td>
+    <td style="white-space:nowrap">
+      <button class="btn btn-s" style="padding:3px 7px;font-size:0.6rem" onclick="editTrade('${t.id}')" title="Edit">✏️</button>
+      ${isOpen?`<button class="btn btn-r" style="padding:3px 7px;font-size:0.6rem" onclick="openCloseModal('${t.id}')" title="Close trade">🔒</button>`:''}
+      <button class="btn btn-bl" style="padding:3px 7px;font-size:0.6rem" onclick="openSnapForTrade('${t.id}','+1 week')" title="Add CMP snapshot">📌</button>
+      <button class="btn btn-r" style="padding:3px 7px;font-size:0.6rem" onclick="delTrade('${t.id}')" title="Delete">🗑</button>
+    </td>
+  </tr>`;
+}
+
+/* ══════════════════════════════════════════════════════════
+   EXECUTED PAGE
+   ══════════════════════════════════════════════════════════ */
+function renderExecuted(){
+  const advF=document.getElementById('exec-adv').value;
+  const stF=document.getElementById('exec-st').value;
+  const data=DB.trades.filter(t=>t.status!=='waitlisted'&&t.buy&&t.buydate
+    &&(!advF||t.advisor===advF)&&(!stF||t.status===stF))
+    .sort((a,b)=>new Date(b.buydate)-new Date(a.buydate));
+
+  let totalInv=0,totalCurr=0,totalPnl=0,realPnl=0,unreal=0;
+  data.forEach(t=>{
+    const m=tradeMetrics(t);
+    totalInv+=m.invested;totalCurr+=m.currVal;totalPnl+=m.pnl;
+    if(m.isExited) realPnl+=m.pnl; else unreal+=m.pnl;
+  });
+
+  const xirr=calcXIRR(data);
+  const avgD=avgHoldDays(data);
+  const hits=data.filter(t=>t.status==='hit').length;
+  const sl=data.filter(t=>t.status==='sl'||t.status==='miss').length;
+  const rate=(hits+sl)>0?Math.round(hits/(hits+sl)*100):0;
+  const pct=totalInv>0?(totalPnl/totalInv*100):0;
+
+  document.getElementById('exec-tiles').innerHTML=`
+    ${tile('Executed',data.length,'',ADV_COLORS[0])}
+    ${tile('Hit Rate',rate+'%','',rate>=50?'var(--green)':'var(--red)',rate)}
+    ${tile('Total Invested','₹'+fmtN(Math.round(totalInv)),'','var(--blue)')}
+    ${tile('Current Value','₹'+fmtN(Math.round(totalCurr)),'',ADV_COLORS[0])}
+    ${tile('Total P&L','₹'+fmtN(Math.round(totalPnl)),'',totalPnl>=0?'var(--green)':'var(--red)')}
+    ${tile('Return%',pct.toFixed(2)+'%','',pct>=0?'var(--green)':'var(--red)')}
+    ${tile('XIRR',xirr.toFixed(2)+'%','Annualised',xirr>=0?'var(--green)':'var(--red)')}
+    ${tile('Avg Hold',avgD+'d','Closed','var(--cyan)')}
+  `;
+
+  const tbody=document.getElementById('exec-body');
+  if(!data.length){tbody.innerHTML=`<tr><td colspan="21"><div class="empty"><div class="ic">✅</div>No executed trades</div></td></tr>`;} else {
+    tbody.innerHTML=data.map(t=>{
+      const m=tradeMetrics(t);
+      const imgs=parseImgs(t.images);
+      const thumb=imgs.length?`<img class="chart-thumb" src="${imgs[0].src||imgs[0]}" onclick="openLB('${t.id}')" title="View chart">`:`<span class="no-chart">—</span>`;
+      const isOpen=t.status==='open';
+      return `<tr>
+        <td style="color:var(--gold);font-weight:700;cursor:pointer" onclick="openCompanyDetail('${t.ticker}')">${t.ticker}</td>
+        <td style="color:var(--text2);max-width:110px;overflow:hidden;text-overflow:ellipsis">${t.name||'—'}</td>
+        <td style="color:var(--purple)">${advName(t.advisor)}</td>
+        <td>${t.qty||'—'}</td>
+        <td>${fmt2(t.buy)}</td>
+        <td style="color:var(--text3)">${t.buydate||'—'}</td>
+        <td class="r">${fmt2(t.sl)}</td>
+        <td class="g">${fmt2(t.t1)}</td>
+        <td class="g">${fmt2(t.t2)}</td>
+        <td class="${m.isExited?'':'bl'}">${m.isExited?fmt2(t.sell):'—'}</td>
+        <td style="color:var(--text3)">${t.selldate||'—'}</td>
+        <td>${fmt2(t.cmp)}</td>
+        <td class="bl">₹${fmtN(Math.round(m.invested))}</td>
+        <td>₹${fmtN(Math.round(m.currVal))}</td>
+        <td class="${m.pnl>=0?'g':'r'}">₹${fmtN(Math.round(m.pnl))}</td>
+        <td class="${m.pnlPct>=0?'g':'r'}">${m.pnlPct.toFixed(2)}%</td>
+        <td class="${m.cagr!=null?(m.cagr>=0?'g':'r'):''}">${m.cagr!=null?m.cagr.toFixed(2)+'%':'N/A'}</td>
+        <td style="color:var(--text3)">${m.days}d</td>
+        <td>${thumb}</td>
+        <td><span class="badge b-${t.status}">${t.status}</span></td>
+        <td style="white-space:nowrap">
+          <button class="btn btn-s" style="padding:3px 7px;font-size:0.6rem" onclick="editTrade('${t.id}')" title="Edit">✏️</button>
+          ${isOpen?`<button class="btn btn-r" style="padding:3px 7px;font-size:0.6rem" onclick="openCloseModal('${t.id}')" title="Close">🔒 Close</button>`:''}
+          <button class="btn btn-bl" style="padding:3px 7px;font-size:0.6rem" onclick="openSnapForTrade('${t.id}','+1 week')" title="CMP snapshot">📌</button>
+          <button class="btn btn-r" style="padding:3px 7px;font-size:0.6rem" onclick="delTrade('${t.id}')" title="Delete">🗑</button>
+        </td>
+      </tr>`;
+    }).join('');
+  }
+
+  document.getElementById('exec-xirr').innerHTML=`
+    <div style="font-family:var(--mono);font-size:0.6rem;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--text3);margin-bottom:8px">XIRR · CAGR · Returns</div>
+    <div class="xirr-big" style="color:${xirr>=0?'var(--green)':'var(--red)'}">${xirr.toFixed(2)}<span style="font-size:1.5rem">%</span></div>
+    <div style="font-family:var(--mono);font-size:0.62rem;color:var(--text3);margin-top:4px">Portfolio XIRR (Annualised)</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:14px">
+      ${miniStat('Realised','₹'+fmtN(Math.round(realPnl)),realPnl>=0?'var(--green)':'var(--red)')}
+      ${miniStat('Unrealised','₹'+fmtN(Math.round(unreal)),unreal>=0?'var(--green)':'var(--red)')}
+      ${miniStat('Avg Hold',avgD+'d','var(--cyan)')}
+    </div>`;
+
+  const closed2=data.filter(t=>t.buydate&&t.selldate&&t.sell);
+  const buckets=[0,0,0,0,0,0];const labels=['<7d','1-4w','1-3m','3-6m','6-12m','>1y'];
+  closed2.forEach(t=>{
+    const d=Math.round((new Date(t.selldate)-new Date(t.buydate))/864e5);
+    if(d<7) buckets[0]++;else if(d<28) buckets[1]++;else if(d<90) buckets[2]++;
+    else if(d<180) buckets[3]++;else if(d<365) buckets[4]++;else buckets[5]++;
+  });
+  const mx=Math.max(...buckets,1);
+  document.getElementById('exec-holding').innerHTML=`
+    <div class="card-hd">Holding Period Distribution <span style="color:var(--text2)">${avgD}d average</span></div>
+    <div class="hold-vis">${buckets.map((v,i)=>`<div style="display:flex;flex-direction:column;align-items:center;gap:3px;flex:1">
+      <div style="font-family:var(--mono);font-size:0.55rem;color:var(--text2);margin-bottom:2px">${v}</div>
+      <div class="hold-bar" style="height:${Math.max(4,Math.round(v/mx*44))}px" title="${labels[i]}: ${v}"></div>
+      <div style="font-family:var(--mono);font-size:0.52rem;color:var(--text3);text-align:center">${labels[i]}</div>
+    </div>`).join('')}</div>`;
+}
+
+/* ══════════════════════════════════════════════════════════
+   WAITLISTED PAGE
+   ══════════════════════════════════════════════════════════ */
+function renderWaitlist(){
+  const advF=document.getElementById('wl-adv').value;
+  const tfF=document.getElementById('wl-tf').value;
+  const srch=(document.getElementById('wl-srch').value||'').toLowerCase();
+  const data=DB.trades.filter(t=>{
+    if(t.status!=='waitlisted') return false;
+    if(advF&&t.advisor!==advF) return false;
+    if(tfF&&t.tf!==tfF) return false;
+    if(srch&&!(t.ticker||'').toLowerCase().includes(srch)&&!(t.name||'').toLowerCase().includes(srch)) return false;
+    return true;
+  }).sort((a,b)=>new Date(b.date||0)-new Date(a.date||0));
+
+  document.getElementById('wl-tiles').innerHTML=`
+    ${tile('Waitlisted',data.length,'Total ideas','var(--purple)')}
+    ${tile('Advisors',[...new Set(data.map(t=>t.advisor))].length,'Different sources','var(--blue)')}
+    ${tile('In Entry Zone',data.filter(t=>{const c=+t.cmp;return c>=+t.entryLow&&c<=(+t.entryHigh||9e9);}).length,'CMP in range','var(--green)')}
+  `;
+
+  const tbody=document.getElementById('wl-body');
+  if(!data.length){tbody.innerHTML=`<tr><td colspan="18"><div class="empty"><div class="ic">⏳</div>No waitlisted trades</div></td></tr>`;return;}
+  tbody.innerHTML=data.map(t=>{
+    const entry=(+t.entryLow||0);const t1=(+t.t1||0);const sl=(+t.sl||0);
+    const upside=entry>0&&t1>0?((t1-entry)/entry*100).toFixed(1):'—';
+    const risk=entry>0&&sl>0?((entry-sl)/entry*100).toFixed(1):'—';
+    const rr=(entry>0&&t1>0&&sl>0)?(Math.abs(t1-entry)/Math.abs(entry-sl)).toFixed(2):'—';
+    const imgs=parseImgs(t.images);
+    const thumb=imgs.length?`<img class="chart-thumb" src="${imgs[0].src||imgs[0]}" onclick="openLB('${t.id}')">`:`<span class="no-chart">—</span>`;
+    const cmp=+t.cmp||0;
+    const inZone=cmp>=+t.entryLow&&cmp<=(+t.entryHigh||9e9);
+    return `<tr>
+      <td style="color:var(--text3)">${t.date||'—'}</td>
+      <td style="color:var(--gold);font-weight:700;cursor:pointer" onclick="openCompanyDetail('${t.ticker}')">${t.ticker}</td>
+      <td style="color:var(--text2);max-width:100px;overflow:hidden;text-overflow:ellipsis">${t.name||'—'}</td>
+      <td style="color:var(--purple)">${advName(t.advisor)}</td>
+      <td><span class="badge b-${t.tf||'month'}" style="font-size:0.55rem">${t.tf||'—'}</span></td>
+      <td class="${inZone?'g':'go'}">${fmt2(t.cmp)} ${inZone?'✓':''}</td>
+      <td>${fmt2(t.entryLow)}</td>
+      <td>${fmt2(t.entryHigh)}</td>
+      <td class="g">${fmt2(t.t1)}</td>
+      <td class="g">${fmt2(t.t2)}</td>
+      <td class="r">${fmt2(t.sl)}</td>
+      <td class="g">${upside!=='—'?'+'+upside+'%':upside}</td>
+      <td class="r">${risk!=='—'?'-'+risk+'%':risk}</td>
+      <td class="go">${rr!=='—'?'1:'+rr:rr}</td>
+      <td><span class="badge b-${t.tf||'month'}" style="font-size:0.55rem">${t.horizon||t.tf||'—'}</span></td>
+      <td style="color:var(--text2);max-width:120px;overflow:hidden;text-overflow:ellipsis;font-size:0.65rem">${t.notes||'—'}</td>
+      <td>${thumb}</td>
+      <td style="white-space:nowrap">
+        <button class="btn btn-s" style="padding:3px 7px;font-size:0.6rem" onclick="editTrade('${t.id}')" title="Edit">✏️</button>
+        <button class="btn btn-gr" style="padding:3px 7px;font-size:0.6rem" onclick="promoteToExecuted('${t.id}')" title="Mark as bought">→Buy</button>
+        <button class="btn btn-bl" style="padding:3px 7px;font-size:0.6rem" onclick="openSnapForTrade('${t.id}','+1 week')" title="CMP snapshot">📌</button>
+        <button class="btn btn-r" style="padding:3px 7px;font-size:0.6rem" onclick="delTrade('${t.id}')" title="Delete">🗑</button>
+      </td>
+    </tr>`;
+  }).join('');
+}
+
+/* ══════════════════════════════════════════════════════════
+   COMPANIES PAGE  (Index + Cards view)
+   ══════════════════════════════════════════════════════════ */
+function renderCompanies(){
+  const stF=document.getElementById('co-status-f').value;
+  const sortBy=document.getElementById('co-sort').value;
+  const view=document.getElementById('co-view').value;
+  const srch=(document.getElementById('co-srch').value||'').toLowerCase();
+
+  let data=DB.companies.filter(c=>{
+    if(stF&&c.status!==stF) return false;
+    if(srch&&!(c.ticker||'').toLowerCase().includes(srch)&&!(c.name||'').toLowerCase().includes(srch)&&!(c.sector||'').toLowerCase().includes(srch)) return false;
+    return true;
+  });
+  // Sort
+  if(sortBy==='ticker') data.sort((a,b)=>(a.ticker||'').localeCompare(b.ticker||''));
+  else if(sortBy==='status'){
+    const order={studying:0,watchlist:1,bought:2,hold:3,avoid:4};
+    data.sort((a,b)=>(order[a.status]??99)-(order[b.status]??99));
+  }
+  else if(sortBy==='files') data.sort((a,b)=>(b.files?.length||0)-(a.files?.length||0));
+  else data.sort((a,b)=>new Date(b.lastUpdated||0)-new Date(a.lastUpdated||0));
+
+  const counts={studying:0,watchlist:0,bought:0,hold:0,avoid:0};
+  DB.companies.forEach(c=>{counts[c.status]=(counts[c.status]||0)+1;});
+  const totalFiles=DB.companies.reduce((s,c)=>s+(c.files?.length||0),0);
+
+  document.getElementById('co-tiles').innerHTML=`
+    ${tile('Total',DB.companies.length,'Tracked','var(--gold)')}
+    ${tile('Studying',counts.studying||0,'In research','var(--gold)')}
+    ${tile('Watchlist',counts.watchlist||0,'Ready zones','var(--blue)')}
+    ${tile('Bought',counts.bought||0,'Active','var(--green)')}
+    ${tile('Hold',counts.hold||0,'Long-term','var(--cyan)')}
+    ${tile('Files',totalFiles,'Attachments','var(--purple)')}
+  `;
+
+  const wrap=document.getElementById('co-content');
+  if(!data.length){
+    wrap.innerHTML=`<div class="card"><div class="empty"><div class="ic">🏢</div>No companies — click "Add Company" to start</div></div>`;
+    return;
+  }
+
+  if(view==='index'){
+    wrap.innerHTML=`<div class="card" style="padding:0">
+      <div class="idx-row h">
+        <div>Status</div><div>Ticker</div><div>Sector</div>
+        <div>Action Plan</div><div>Last Updated</div><div>Trades / Snaps</div>
+        <div>Files</div><div>Open</div>
+      </div>
+      ${data.map(c=>{
+        const trades=tradesForCompany(c.ticker);
+        const snaps=snapsForTicker(c.ticker);
+        const fileCount=c.files?.length||0;
+        return `<div class="idx-row" onclick="openCompanyDetail('${c.ticker}')">
+          <div><span class="badge b-${c.status}" style="font-size:0.55rem">${c.status}</span></div>
+          <div style="color:var(--gold);font-weight:700">${c.ticker}<div style="font-size:0.6rem;color:var(--text3);font-weight:400">${c.name||''}</div></div>
+          <div style="color:var(--text2);font-size:0.66rem">${c.sector||'—'}</div>
+          <div style="color:var(--text);font-size:0.7rem;line-height:1.5;white-space:normal">${c.action||'<span style="color:var(--text3)">No action plan</span>'}</div>
+          <div style="color:var(--text3);font-size:0.65rem">${c.lastUpdated||'—'}</div>
+          <div style="font-size:0.65rem;color:var(--text2)">${trades.length}t · ${snaps.length}s</div>
+          <div>${fileCount?`<span style="color:var(--purple);font-weight:700">📎 ${fileCount}</span>`:'<span style="color:var(--text3)">—</span>'}</div>
+          <div><button class="btn btn-s" style="padding:3px 9px;font-size:0.6rem" onclick="event.stopPropagation();openCompanyDetail('${c.ticker}')">Open →</button></div>
+        </div>`;
+      }).join('')}
+    </div>`;
+  }else{
+    wrap.innerHTML=`<div class="co-grid">${data.map(c=>{
+      const trades=tradesForCompany(c.ticker);
+      const fileCount=c.files?.length||0;
+      const snaps=snapsForTicker(c.ticker);
+      return `<div class="co-card" onclick="openCompanyDetail('${c.ticker}')">
+        <div class="co-card-top">
+          <div>
+            <div class="co-ticker">${c.ticker}</div>
+          </div>
+          <span class="badge b-${c.status}" style="font-size:0.55rem">${c.status}</span>
+        </div>
+        <div class="co-name">${c.name||'—'} ${c.sector?'· '+c.sector:''}</div>
+        ${c.action?`<div class="co-action">${c.action}</div>`:'<div class="co-action" style="border-left-color:var(--text3);color:var(--text3)">No action plan set</div>'}
+        <div class="co-meta">
+          ${c.buyBelow?`<span>Buy &lt;<b>${fmt2(c.buyBelow)}</b></span>`:''}
+          ${c.sellAbove?`<span>Sell &gt;<b>${fmt2(c.sellAbove)}</b></span>`:''}
+          ${c.sl?`<span>SL <b>${fmt2(c.sl)}</b></span>`:''}
+        </div>
+        <div class="co-stats">
+          <span class="co-stat">📋 <b>${trades.length}</b> trades</span>
+          <span class="co-stat">📌 <b>${snaps.length}</b> snaps</span>
+          <span class="co-stat">📎 <b>${fileCount}</b> files</span>
+        </div>
+        <div style="margin-top:8px;font-family:var(--mono);font-size:0.58rem;color:var(--text3)">Updated: ${c.lastUpdated||'—'}</div>
+      </div>`;
+    }).join('')}</div>`;
+  }
+}
+
+/* ══════════════════════════════════════════════════════════
+   COMPANY DETAIL PAGE  (file dossier per company)
+   ══════════════════════════════════════════════════════════ */
+let _currentCompanyTicker='';
+function openCompanyDetail(ticker){
+  ticker=(ticker||'').toUpperCase().trim();
+  if(!ticker) return;
+  let c=getCompanyByTicker(ticker);
+  if(!c){
+    c=ensureCompany(ticker);
+    save();
+  }
+  _currentCompanyTicker=ticker;
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('on'));
+  document.querySelectorAll('.nb').forEach(b=>b.classList.remove('on'));
+  document.getElementById('pg-company-detail').classList.add('on');
+  // Highlight Companies in nav
+  const coNav=[...document.querySelectorAll('.nb')].find(b=>b.textContent.includes('Companies'));
+  if(coNav) coNav.classList.add('on');
+  renderCompanyDetail(c);
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function renderCompanyDetail(c){
+  const trades=tradesForCompany(c.ticker);
+  const snaps=snapsForTicker(c.ticker);
+  const exec=trades.filter(t=>t.status!=='waitlisted'&&t.buy);
+  let inv=0,curr=0,pnl=0;
+  exec.forEach(t=>{const m=tradeMetrics(t);inv+=m.invested;curr+=m.currVal;pnl+=m.pnl;});
+  const pct=inv>0?(pnl/inv*100):0;
+
+  document.getElementById('cd-body').innerHTML=`
+    <div class="cd-hd">
+      <button class="cd-back" onclick="nav('companies',document.querySelectorAll('.nb')[1])">← Back to Companies</button>
+      <div style="flex:1">
+        <div class="cd-tk">${c.ticker}</div>
+        <div class="cd-nm">${c.name||'—'} ${c.sector?'· '+c.sector:''}</div>
+      </div>
+      <span class="badge b-${c.status}" style="font-size:0.7rem;padding:5px 12px">${c.status}</span>
+      <button class="btn btn-s" onclick="editCompany('${c.id}')">✏️ Edit Profile</button>
+      <button class="btn btn-bl" onclick="document.getElementById('co-file-input').click()">📎 Add File</button>
+      <button class="btn btn-g" onclick="addTradeForCompany('${c.ticker}','${(c.name||'').replace(/'/g,'\\\'')}')">+ New Trade</button>
+    </div>
+
+    ${c.action?`<div class="action-block">
+      <div class="action-block-h">📋 Action Plan · Updated ${c.lastUpdated||'—'}</div>
+      <div class="action-block-b">${c.action}</div>
+    </div>`:''}
+
+    <div class="tiles">
+      ${tile('Trades',trades.length,'All time','var(--gold)')}
+      ${tile('Executed',exec.length,'','var(--blue)')}
+      ${tile('CMP Snaps',snaps.length,'Tracking','var(--purple)')}
+      ${tile('Files',(c.files?.length||0),'Attachments','var(--cyan)')}
+      ${tile('Invested','₹'+fmtN(Math.round(inv)),'','var(--blue)')}
+      ${tile('P&L','₹'+fmtN(Math.round(pnl)),pct.toFixed(2)+'%',pnl>=0?'var(--green)':'var(--red)')}
+    </div>
+
+    <div class="cd-grid">
+      <div>
+        <!-- Action plan zones -->
+        <div class="card" style="margin-bottom:14px">
+          <div class="card-hd">📋 Plan Zones</div>
+          <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px">
+            <div class="price-pill" style="background:rgba(19,138,79,.08);border:1px solid rgba(19,138,79,.2);padding:10px;border-radius:var(--r);display:flex;flex-direction:column;align-items:flex-start"><span class="lbl">Buy Below</span><b style="color:var(--green);font-size:1rem">${c.buyBelow?'₹'+fmt2(c.buyBelow):'—'}</b></div>
+            <div class="price-pill" style="background:rgba(184,137,43,.08);border:1px solid rgba(184,137,43,.2);padding:10px;border-radius:var(--r);display:flex;flex-direction:column;align-items:flex-start"><span class="lbl">Sell Above</span><b style="color:var(--gold);font-size:1rem">${c.sellAbove?'₹'+fmt2(c.sellAbove):'—'}</b></div>
+            <div class="price-pill" style="background:rgba(194,53,58,.08);border:1px solid rgba(194,53,58,.2);padding:10px;border-radius:var(--r);display:flex;flex-direction:column;align-items:flex-start"><span class="lbl">Stop Loss</span><b style="color:var(--red);font-size:1rem">${c.sl?'₹'+fmt2(c.sl):'—'}</b></div>
+            <div class="price-pill" style="background:rgba(14,155,184,.08);border:1px solid rgba(14,155,184,.2);padding:10px;border-radius:var(--r);display:flex;flex-direction:column;align-items:flex-start"><span class="lbl">Hold Till</span><b style="color:var(--cyan);font-size:0.85rem">${c.holdTill||'—'}</b></div>
+          </div>
+        </div>
+
+        <!-- Trades for this company -->
+        <div class="card" style="margin-bottom:14px">
+          <div class="card-hd">📋 Trades for ${c.ticker} <span style="color:var(--text2)">${trades.length} total</span></div>
+          ${trades.length?`<div class="tw"><table>
+            <thead><tr><th>Date</th><th>Status</th><th>Buy</th><th>Sell/CMP</th><th>Qty</th><th>P&L</th><th>Days</th><th>Act</th></tr></thead>
+            <tbody>${trades.map(t=>{const m=tradeMetrics(t);const isOpen=t.status==='open';return `<tr>
+              <td style="color:var(--text3);font-size:0.65rem">${t.date||t.buydate||'—'}</td>
+              <td><span class="badge b-${t.status}" style="font-size:0.55rem">${t.status}</span></td>
+              <td>${fmt2(t.buy)}</td>
+              <td class="${m.isExited?'':'bl'}">${m.isExited?fmt2(t.sell):(t.cmp?fmt2(t.cmp)+'≈':'—')}</td>
+              <td>${t.qty||'—'}</td>
+              <td class="${m.pnl>=0?'g':'r'}">${t.buy?'₹'+fmtN(Math.round(m.pnl)):'—'}</td>
+              <td style="color:var(--text3)">${t.buydate?m.days+'d':'—'}</td>
+              <td style="white-space:nowrap">
+                <button class="btn btn-s" style="padding:2px 6px;font-size:0.58rem" onclick="editTrade('${t.id}')">✏️</button>
+                ${isOpen?`<button class="btn btn-r" style="padding:2px 6px;font-size:0.58rem" onclick="openCloseModal('${t.id}')">🔒</button>`:''}
+                <button class="btn btn-bl" style="padding:2px 6px;font-size:0.58rem" onclick="openSnapForTrade('${t.id}','+1 week')" title="Snap">📌</button>
+              </td></tr>`;}).join('')}</tbody></table></div>`:`<div class="empty" style="padding:20px"><div class="ic">📋</div>No trades — <button class="btn btn-g" style="font-size:0.65rem;padding:5px 10px" onclick="addTradeForCompany('${c.ticker}','${(c.name||'').replace(/'/g,'\\\'')}')">+ Add Trade</button></div>`}
+        </div>
+
+        <!-- CMP Snapshots -->
+        <div class="card" style="margin-bottom:14px">
+          <div class="card-hd">📌 CMP Snapshots / Missed-Opportunity Tracker
+            <button class="btn btn-bl" style="font-size:0.6rem;padding:4px 9px" onclick="openSnapForTicker('${c.ticker}')">+ Add Snap</button>
+          </div>
+          ${snaps.length?`<div class="tw"><table>
+            <thead><tr><th>Label</th><th>Date</th><th>CMP</th><th>Move</th><th>Missed P&L</th><th>Note</th><th>Act</th></tr></thead>
+            <tbody>${snaps.map(s=>{
+              const moveClass=s.movePct>=0?'g':'r';
+              return `<tr>
+                <td><span class="badge b-week" style="font-size:0.55rem">${s.label||'—'}</span></td>
+                <td style="color:var(--text3)">${s.date}</td>
+                <td>${fmt2(s.cmp)}</td>
+                <td class="${moveClass}">${s.movePct!=null?(s.movePct>=0?'+':'')+s.movePct.toFixed(2)+'%':'—'}</td>
+                <td class="${s.missedPnl>=0?'g':'r'}">${s.missedPnl!=null?'₹'+fmtN(Math.round(s.missedPnl)):'—'}</td>
+                <td style="color:var(--text2);font-size:0.65rem;white-space:normal;max-width:200px">${s.note||'—'}</td>
+                <td><button class="btn btn-r" style="padding:2px 6px;font-size:0.58rem" onclick="delSnap('${s.id}')">🗑</button></td>
+              </tr>`;
+            }).join('')}</tbody></table></div>`:'<div class="empty" style="padding:18px"><div class="ic">📌</div>No CMP snapshots yet — track price after exit/shortlist to measure missed opportunity</div>'}
+        </div>
+      </div>
+
+      <div>
+        <!-- Files -->
+        <div class="card" style="margin-bottom:14px">
+          <div class="card-hd">📎 Files / Documents <span style="color:var(--text2)">${c.files?.length||0} attached</span></div>
+          <div class="imgzone" onclick="document.getElementById('co-file-input').click()" style="margin-bottom:10px">
+            📂 Click to upload PDFs, Word docs, JPGs, screenshots…
+          </div>
+          <div class="cd-files" id="cd-files-${c.id}">
+            ${(c.files||[]).map(f=>`
+              <div class="cd-file" onclick="openCompanyFile('${f.id}','${(f.name||'').replace(/'/g,"\\'")}','${f.type||''}')">
+                <button class="cd-file-del" onclick="event.stopPropagation();delCompanyFile('${c.id}','${f.id}')">✕</button>
+                <div class="cd-file-ic">${fileIcon(f.name,f.type)}</div>
+                <div class="cd-file-nm">${f.name||'file'}</div>
+                <div class="cd-file-mt">${fileSize(f.size)} · ${f.date||''}</div>
+              </div>
+            `).join('')||'<div class="empty" style="padding:18px;grid-column:1/-1"><div class="ic">📎</div>No files yet — click above to upload</div>'}
+          </div>
+        </div>
+
+        <!-- Notes -->
+        <div class="card">
+          <div class="card-hd">📝 Research Notes
+            <button class="btn btn-s" style="font-size:0.6rem;padding:4px 9px" onclick="editCompany('${c.id}')">✏️ Edit</button>
+          </div>
+          <div style="font-family:var(--body);font-size:0.85rem;color:var(--text);line-height:1.7;white-space:pre-wrap">${c.notes?escapeHtml(c.notes):'<span style="color:var(--text3)">No research notes yet.</span>'}</div>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function escapeHtml(s){return (s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+function fileSize(b){if(!b) return '—';if(b<1024) return b+'B';if(b<1024*1024) return Math.round(b/1024)+'KB';return (b/1024/1024).toFixed(1)+'MB';}
+function fileIcon(name,type){
+  const ext=(name||'').split('.').pop().toLowerCase();
+  if(['pdf'].includes(ext)) return '📄';
+  if(['doc','docx'].includes(ext)) return '📝';
+  if(['xls','xlsx','csv'].includes(ext)) return '📊';
+  if(['jpg','jpeg','png','gif','webp'].includes(ext)) return '🖼️';
+  if(['txt'].includes(ext)) return '📋';
+  return '📎';
+}
+
+/* ══════════════════════════════════════════════════════════
+   COMPANY MODAL (Add/Edit)
+   ══════════════════════════════════════════════════════════ */
+function openCompanyModal(){
+  ['co-id','co-ticker','co-name','co-sector','co-buyBelow','co-sellAbove','co-sl','co-holdTill','co-action','co-notes'].forEach(id=>{
+    const el=document.getElementById(id);if(el) el.value='';
+  });
+  document.getElementById('co-status').value='studying';
+  document.getElementById('cm2-title').textContent='ADD COMPANY';
+  document.getElementById('co-del-btn').style.display='none';
+  document.getElementById('co-modal').classList.add('on');
+}
+
+function editCompany(id){
+  const c=DB.companies.find(x=>x.id===id);if(!c) return;
+  document.getElementById('co-id').value=id;
+  document.getElementById('co-ticker').value=c.ticker||'';
+  document.getElementById('co-name').value=c.name||'';
+  document.getElementById('co-sector').value=c.sector||'';
+  document.getElementById('co-status').value=c.status||'studying';
+  document.getElementById('co-buyBelow').value=c.buyBelow||'';
+  document.getElementById('co-sellAbove').value=c.sellAbove||'';
+  document.getElementById('co-sl').value=c.sl||'';
+  document.getElementById('co-holdTill').value=c.holdTill||'';
+  document.getElementById('co-action').value=c.action||'';
+  document.getElementById('co-notes').value=c.notes||'';
+  document.getElementById('cm2-title').textContent='EDIT COMPANY';
+  document.getElementById('co-del-btn').style.display='';
+  document.getElementById('co-modal').classList.add('on');
+}
+
+function saveCompany(){
+  const id=document.getElementById('co-id').value;
+  const ticker=(document.getElementById('co-ticker').value||'').toUpperCase().trim();
+  if(!ticker){notify('Ticker required','err');return;}
+  // Prevent duplicate ticker
+  const exists=DB.companies.find(c=>c.ticker===ticker&&c.id!==id);
+  if(exists){notify('Company '+ticker+' already exists','err');return;}
+  const data={
+    ticker,
+    name:document.getElementById('co-name').value.trim(),
+    sector:document.getElementById('co-sector').value.trim(),
+    status:document.getElementById('co-status').value,
+    buyBelow:document.getElementById('co-buyBelow').value,
+    sellAbove:document.getElementById('co-sellAbove').value,
+    sl:document.getElementById('co-sl').value,
+    holdTill:document.getElementById('co-holdTill').value,
+    action:document.getElementById('co-action').value.trim(),
+    notes:document.getElementById('co-notes').value,
+    lastUpdated:today(),
+  };
+  if(id){
+    const idx=DB.companies.findIndex(x=>x.id===id);
+    DB.companies[idx]={...DB.companies[idx],...data};
+  }else{
+    DB.companies.push({id:uid(),...data,files:[],createdAt:today()});
+  }
+  save();closeModal('co-modal');populateAdvSelects();
+  // Refresh
+  if(_currentCompanyTicker===ticker || _currentCompanyTicker===(DB.companies.find(c=>c.id===id)?.ticker)){
+    const c=getCompanyByTicker(ticker);if(c){_currentCompanyTicker=ticker;renderCompanyDetail(c);}
+  }else{
+    refreshCurrentPage();
+  }
+  notify('Company saved','ok');
+}
+
+function delCompanyConfirm(){
+  const id=document.getElementById('co-id').value;
+  if(!id) return;
+  const c=DB.companies.find(x=>x.id===id);if(!c) return;
+  if(!confirm(`Delete company ${c.ticker}? Files attached will also be removed. Trades and snapshots are kept.`)) return;
+  // Remove files from IDB
+  (c.files||[]).forEach(f=>idbDel(f.id).catch(()=>{}));
+  DB.companies=DB.companies.filter(x=>x.id!==id);
+  save();closeModal('co-modal');
+  nav('companies',[...document.querySelectorAll('.nb')].find(b=>b.textContent.includes('Companies')));
+  notify('Company deleted','ok');
+}
+
+function addTradeForCompany(ticker,name){
+  openTradeModal();
+  setTimeout(()=>{
+    document.getElementById('tm-ticker').value=ticker;
+    document.getElementById('tm-name').value=name||'';
+    autofillFromTicker();
+  },50);
+}
+
+/* ══════════════════════════════════════════════════════════
+   COMPANY FILE HANDLING (uses IndexedDB)
+   ══════════════════════════════════════════════════════════ */
+async function handleCompanyFiles(e){
+  const files=Array.from(e.target.files);
+  if(!files.length) return;
+  const ticker=_currentCompanyTicker;
+  if(!ticker){notify('Open a company first','err');return;}
+  const c=getCompanyByTicker(ticker);
+  if(!c){notify('Company not found','err');return;}
+  if(!c.files) c.files=[];
+
+  for(const f of files){
+    const reader=new FileReader();
+    await new Promise((res)=>{
+      reader.onload=async ev=>{
+        const fileId=uid();
+        try{
+          await idbPut({id:fileId,blob:ev.target.result,name:f.name,type:f.type,size:f.size});
+          c.files.push({id:fileId,name:f.name,type:f.type,size:f.size,date:today()});
+        }catch(err){
+          notify('Failed to save '+f.name,'err');
+        }
+        res();
+      };
+      reader.readAsDataURL(f);
+    });
+  }
+  c.lastUpdated=today();
+  save();
+  e.target.value='';
+  renderCompanyDetail(c);
+  notify(`${files.length} file(s) added to ${ticker}`,'ok');
+}
+
+async function openCompanyFile(fileId,name,type){
+  try{
+    const f=await idbGet(fileId);
+    if(!f){notify('File missing','err');return;}
+    const ext=(name||'').split('.').pop().toLowerCase();
+    if(['jpg','jpeg','png','gif','webp'].includes(ext)){
+      // Show in lightbox
+      document.getElementById('lbImg').src=f.blob;
+      document.getElementById('lbCap').textContent=name;
+      document.getElementById('lightbox').classList.add('on');
+    }else{
+      // Trigger download
+      const a=document.createElement('a');
+      a.href=f.blob;a.download=name||'file';a.click();
+    }
+  }catch(e){notify('Could not open file','err');}
+}
+
+async function delCompanyFile(coId,fileId){
+  if(!confirm('Delete this file?')) return;
+  const c=DB.companies.find(x=>x.id===coId);if(!c) return;
+  c.files=(c.files||[]).filter(f=>f.id!==fileId);
+  c.lastUpdated=today();
+  try{await idbDel(fileId);}catch(e){}
+  save();renderCompanyDetail(c);notify('File deleted','ok');
+}
+
+/* ══════════════════════════════════════════════════════════
+   ADVISOR PAGE
+   ══════════════════════════════════════════════════════════ */
+const ADV_TYPE_COLORS={self:'#b8892b',broker:'#2670bf',research:'#7d5bc4',tipster:'#138a4f',other:'#0e9bb8'};
+function renderAdvisors(){
+  const grid=document.getElementById('adv-grid');
+  const tbody=document.getElementById('adv-body');
+  if(!DB.advisors.length){grid.innerHTML='<div class="empty"><div class="ic">👤</div>No advisors yet</div>';return;}
+
+  const advData=DB.advisors.map((a,i)=>{
+    const aT=DB.trades.filter(t=>t.advisor===a.id);
+    const exec=aT.filter(t=>t.status!=='waitlisted'&&t.buy&&t.buydate);
+    const wait=aT.filter(t=>t.status==='waitlisted');
+    const hits=aT.filter(t=>t.status==='hit').length;
+    const sl=aT.filter(t=>t.status==='sl'||t.status==='miss').length;
+    const rate=(hits+sl)>0?Math.round(hits/(hits+sl)*100):0;
+    const xirr=calcXIRR(exec);
+    const avgD=avgHoldDays(exec);
+    const pnls=exec.map(t=>tradeMetrics(t).pnlPct);
+    const avgPnl=pnls.length?pnls.reduce((a,b)=>a+b,0)/pnls.length:0;
+    const best=pnls.length?Math.max(...pnls):0;const worst=pnls.length?Math.min(...pnls):0;
+    let bestT='—',worstT='—';
+    if(exec.length){
+      const sorted=[...exec].map(t=>({...tradeMetrics(t),ticker:t.ticker})).sort((a,b)=>b.pnlPct-a.pnlPct);
+      bestT=sorted[0]?.ticker||'—';worstT=sorted[sorted.length-1]?.ticker||'—';
+    }
+    const color=ADV_TYPE_COLORS[a.type||'other']||ADV_COLORS[i%ADV_COLORS.length];
+    return {a,hits,sl,rate,xirr,avgD,avgPnl,best,worst,bestT,worstT,exec,wait,color,aT};
+  });
+
+  grid.innerHTML=advData.map(({a,hits,sl,rate,xirr,avgD,exec,wait,color})=>`
+    <div class="adv-card" style="--adv-color:${color}">
+      <div class="adv-name">${a.name}</div>
+      <div class="adv-tag">${a.type||'other'} · ${DB.trades.filter(t=>t.advisor===a.id).length} total picks</div>
+      <div class="adv-stats">
+        <div class="adv-s">
+          <div class="adv-sv" style="color:${rate>=50?'var(--green)':'var(--red)'}">${rate}%</div>
+          <div class="adv-sl">Hit Rate</div>
+        </div>
+        <div class="adv-s">
+          <div class="adv-sv" style="color:${xirr>=0?'var(--green)':'var(--red)'}">${xirr.toFixed(1)}%</div>
+          <div class="adv-sl">XIRR</div>
+        </div>
+        <div class="adv-s">
+          <div class="adv-sv" style="color:var(--cyan)">${avgD}d</div>
+          <div class="adv-sl">Avg Hold</div>
+        </div>
+      </div>
+      <div class="adv-bar"><div class="adv-bar-fill" style="width:${rate}%;background:${color}"></div></div>
+      <div style="display:flex;justify-content:space-between;margin-top:10px;font-family:var(--mono);font-size:0.62rem;color:var(--text3)">
+        <span>${exec.length} executed</span>
+        <span>${hits} hits · ${sl} miss</span>
+        <span>${wait.length} waiting</span>
+      </div>
+      <div style="display:flex;gap:6px;margin-top:10px">
+        <button class="btn btn-s" style="font-size:0.6rem;padding:3px 8px" onclick="editAdv('${a.id}')">Edit</button>
+        <button class="btn btn-r" style="font-size:0.6rem;padding:3px 8px" onclick="delAdv('${a.id}')">Del</button>
+      </div>
+    </div>`).join('');
+
+  tbody.innerHTML=advData.map(({a,hits,sl,rate,xirr,avgD,avgPnl,bestT,worstT,exec,wait,aT})=>`
+    <tr>
+      <td style="color:var(--gold);font-weight:700">${a.name}</td>
+      <td style="color:var(--text2)">${a.type||'—'}</td>
+      <td>${aT.length}</td>
+      <td class="bl">${exec.length}</td>
+      <td class="pu">${wait.length}</td>
+      <td class="g">${hits}</td>
+      <td class="r">${sl}</td>
+      <td class="${rate>=50?'g':'r'}">${rate}%</td>
+      <td class="${avgPnl>=0?'g':'r'}">${avgPnl.toFixed(2)}%</td>
+      <td class="${xirr>=0?'g':'r'}">${xirr.toFixed(2)}%</td>
+      <td class="g">${bestT}</td>
+      <td class="r">${worstT}</td>
+      <td class="bl">${avgD}d</td>
+    </tr>`).join('');
+}
+
+/* ══════════════════════════════════════════════════════════
+   OHLC
+   ══════════════════════════════════════════════════════════ */
+function renderOHLCStats(){
+  const D=DB.ohlc;const tickers=[...new Set(D.map(d=>d.ticker))].length;
+  document.getElementById('ohlc-tiles').innerHTML=`
+    ${tile('Entries',D.length,'',ADV_COLORS[0])}
+    ${tile('Tickers',tickers,'Unique','var(--blue)')}
+  `;
+}
+function renderOHLC(){
+  const from=document.getElementById('ohlc-from').value;
+  const to=document.getElementById('ohlc-to').value;
+  const srch=(document.getElementById('ohlc-srch').value||'').toLowerCase();
+  let data=DB.ohlc.filter(d=>{
+    if(srch&&!(d.ticker||'').toLowerCase().includes(srch)) return false;
+    if(from&&d.date<from) return false;
+    if(to&&d.date>to) return false;
+    return true;
+  }).sort((a,b)=>new Date(b.date)-new Date(a.date));
+  const tbody=document.getElementById('ohlc-body');
+  if(!data.length){tbody.innerHTML=`<tr><td colspan="12"><div class="empty"><div class="ic">📈</div>No OHLC data</div></td></tr>`;return;}
+  tbody.innerHTML=data.map(d=>{
+    const o=+d.open||0,h=+d.high||0,l=+d.low||0,c=+d.close||0;
+    const chg=o>0?((c-o)/o*100):0;const range=l>0?((h-l)/l*100):0;
+    return `<tr>
+      <td style="color:var(--text3)">${d.date}</td>
+      <td style="color:var(--gold);font-weight:700">${d.ticker}</td>
+      <td style="color:var(--text2)">${d.name||'—'}</td>
+      <td>${fmt2(o)}</td>
+      <td class="g">${fmt2(h)}</td>
+      <td class="r">${fmt2(l)}</td>
+      <td class="${c>=o?'g':'r'}">${fmt2(c)}</td>
+      <td style="color:var(--text3)">${d.volume?fmtVol(d.volume):'—'}</td>
+      <td class="${chg>=0?'g':'r'}">${chg.toFixed(2)}%</td>
+      <td class="go">${range.toFixed(2)}%</td>
+      <td style="color:var(--text2);font-size:0.65rem">${d.notes||'—'}</td>
+      <td style="white-space:nowrap">
+        <button class="btn btn-s" style="padding:3px 8px;font-size:0.6rem" onclick="editOHLC('${d.id}')">Edit</button>
+        <button class="btn btn-r" style="padding:3px 8px;font-size:0.6rem" onclick="delOHLC('${d.id}')">Del</button>
+      </td>
+    </tr>`;
+  }).join('');
+}
+
+/* ══════════════════════════════════════════════════════════
+   TRADE MODAL  (Add / Edit)
+   ══════════════════════════════════════════════════════════ */
+const TM_FIELDS=['id','status','dir','tf','adv','ticker','name','sector','date',
+  'buy','qty','buydate','charges','cmp','sl','t1','t2','entryLow','entryHigh',
+  'sell','selldate','sqty','notes','images'];
+let tempImages=[];
+
+function openTradeModal(preset=''){
+  tempImages=[];
+  TM_FIELDS.forEach(f=>{
+    const el=document.getElementById('tm-'+f);
+    if(el&&f!=='status') el.value=f==='images'?'[]':(f==='charges'?'0':'');
+  });
+  document.getElementById('tm-id').value='';
+  document.getElementById('tm-date').value=today();
+  document.getElementById('tm-buydate').value=today();
+  document.getElementById('tm-status').value=preset||'waitlisted';
+  document.getElementById('tm-title').textContent='ADD TRADE';
+  document.getElementById('tm-sub').textContent='Type a ticker — name/sector auto-fill if known';
+  document.getElementById('img-previews').innerHTML='';
+  document.getElementById('img-input').value='';
+  ['tm-up1','tm-risk','tm-rr','tm-pnl','tm-inv','tm-curr','tm-livePnl'].forEach(id=>{const el=document.getElementById(id);if(el) el.value='';});
+  populateAdvSelects();
+  toggleTradeFields();
+  document.getElementById('trade-modal').classList.add('on');
+}
+
+function editTrade(id){
+  const t=DB.trades.find(x=>x.id===id);if(!t) return;
+  tempImages=parseImgs(t.images);
+  document.getElementById('tm-id').value=id;
+  document.getElementById('tm-title').textContent='EDIT TRADE';
+  document.getElementById('tm-sub').textContent=t.ticker+' · '+advName(t.advisor);
+  const map={status:'status',dir:'dir',tf:'tf',advisor:'adv',ticker:'ticker',name:'name',
+    sector:'sector',date:'date',buy:'buy',qty:'qty',buydate:'buydate',charges:'charges',
+    cmp:'cmp',sl:'sl',t1:'t1',t2:'t2',entryLow:'entryLow',entryHigh:'entryHigh',
+    sell:'sell',selldate:'selldate',sqty:'sqty',notes:'notes'};
+  Object.entries(map).forEach(([tk,fk])=>{
+    const el=document.getElementById('tm-'+fk);
+    if(el) el.value=t[tk]||'';
+  });
+  document.getElementById('tm-images').value=t.images||'[]';
+  renderImgPreviews();
+  toggleTradeFields();
+  calcTrade();
+  document.getElementById('trade-modal').classList.add('on');
+}
+
+function toggleTradeFields(){
+  const st=document.getElementById('tm-status').value;
+  const isWait=st==='waitlisted';
+  const hasSell=st==='hit'||st==='sl'||st==='partial';
+  document.getElementById('buy-sect').style.display=isWait?'none':'';
+  document.getElementById('sell-sect').style.display=hasSell?'':'none';
+}
+
+/* Auto-fill name/sector if ticker exists in DB */
+function autofillFromTicker(){
+  const tk=(document.getElementById('tm-ticker').value||'').toUpperCase().trim();
+  if(!tk) return;
+  // From companies
+  const c=getCompanyByTicker(tk);
+  if(c){
+    if(!document.getElementById('tm-name').value) document.getElementById('tm-name').value=c.name||'';
+    if(!document.getElementById('tm-sector').value) document.getElementById('tm-sector').value=c.sector||'';
+    if(!document.getElementById('tm-sl').value && c.sl) document.getElementById('tm-sl').value=c.sl;
+    return;
+  }
+  // From past trades
+  const past=DB.trades.find(t=>t.ticker===tk);
+  if(past){
+    if(!document.getElementById('tm-name').value) document.getElementById('tm-name').value=past.name||'';
+    if(!document.getElementById('tm-sector').value) document.getElementById('tm-sector').value=past.sector||'';
+  }
+}
+
+function calcTrade(){
+  const buy=+document.getElementById('tm-buy').value||0;
+  const t1=+document.getElementById('tm-t1').value||0;
+  const sl=+document.getElementById('tm-sl').value||0;
+  const sell=+document.getElementById('tm-sell').value||0;
+  const cmp=+document.getElementById('tm-cmp').value||0;
+  const qty=+document.getElementById('tm-qty').value||0;
+  const charges=+document.getElementById('tm-charges').value||0;
+  if(buy>0&&t1>0) document.getElementById('tm-up1').value=((t1-buy)/buy*100).toFixed(2)+'%';
+  if(buy>0&&sl>0) document.getElementById('tm-risk').value=((buy-sl)/buy*100).toFixed(2)+'%';
+  if(buy>0&&t1>0&&sl>0) document.getElementById('tm-rr').value='1:'+(Math.abs(t1-buy)/Math.abs(buy-sl)).toFixed(2);
+  if(buy>0&&sell>0&&qty>0){
+    const pnl=qty*(sell-buy)-charges;
+    document.getElementById('tm-pnl').value='₹'+fmtN(Math.round(pnl))+' ('+((sell-buy)/buy*100).toFixed(2)+'%)';
+  }
+  // Live invested / curr / pnl preview
+  if(buy>0&&qty>0){
+    document.getElementById('tm-inv').value='₹'+fmtN(Math.round(qty*buy));
+    const px=sell>0?sell:(cmp>0?cmp:buy);
+    document.getElementById('tm-curr').value='₹'+fmtN(Math.round(qty*px));
+    const livePnl=qty*(px-buy)-charges;
+    document.getElementById('tm-livePnl').value='₹'+fmtN(Math.round(livePnl))+' ('+((px-buy)/buy*100).toFixed(2)+'%)';
+  }
+}
+
+function gv(id){ const el=document.getElementById(id); return el?el.value:''; }
+
+function saveTrade(){
+  const id=gv('tm-id');
+  const ticker=(gv('tm-ticker')||'').toUpperCase().trim();
+  if(!ticker){notify('Ticker is required','err');return;}
+  const t={
+    id:id||uid(),
+    status:gv('tm-status'),
+    dir:gv('tm-dir'),
+    tf:gv('tm-tf'),
+    advisor:gv('tm-adv'),
+    ticker,
+    name:gv('tm-name').trim(),
+    sector:gv('tm-sector'),
+    date:gv('tm-date'),
+    buy:gv('tm-buy'),
+    qty:gv('tm-qty'),
+    buydate:gv('tm-buydate'),
+    charges:gv('tm-charges')||'0',
+    cmp:gv('tm-cmp'),
+    sl:gv('tm-sl'),
+    t1:gv('tm-t1'),
+    t2:gv('tm-t2'),
+    entryLow:gv('tm-entryLow'),
+    entryHigh:gv('tm-entryHigh'),
+    sell:gv('tm-sell'),
+    selldate:gv('tm-selldate'),
+    sqty:gv('tm-sqty'),
+    notes:gv('tm-notes'),
+    images:JSON.stringify(tempImages),
+  };
+  if(id){ const idx=DB.trades.findIndex(x=>x.id===id); DB.trades[idx]=t; }
+  else DB.trades.push(t);
+  // Auto-create / update company
+  const c=ensureCompany(ticker,t.name,t.sector);
+  if(c){
+    c.lastUpdated=today();
+    if(['hit','partial','open'].includes(t.status)) c.status='bought';
+    else if(t.status==='waitlisted'&&c.status==='studying') c.status='watchlist';
+  }
+  save(); closeModal('trade-modal'); populateAdvSelects();
+  notify('Trade saved','ok');
+  refreshCurrentPage();
+}
+
+function delTrade(id){
+  if(!confirm('Delete this trade? (Company entry will be kept)')) return;
+  DB.trades=DB.trades.filter(x=>x.id!==id);
+  // Also remove related snapshots tied to this trade id
+  DB.snaps=DB.snaps.filter(s=>s.tradeId!==id);
+  save(); notify('Deleted','ok');
+  refreshCurrentPage();
+}
+
+function refreshCurrentPage(){
+  const activePage=document.querySelector('.page.on');
+  if(!activePage) return;
+  const pageId=activePage.id.replace('pg-','');
+  const refreshMap={
+    dashboard:renderDash,
+    companies:renderCompanies,
+    'company-detail':()=>{const c=getCompanyByTicker(_currentCompanyTicker);if(c) renderCompanyDetail(c);},
+    trades:()=>{renderTradesStats();renderTrades();},
+    executed:renderExecuted,
+    waitlist:renderWaitlist,
+    advisor:renderAdvisors,
+    ohlc:()=>{renderOHLCStats();renderOHLC();}
+  };
+  if(refreshMap[pageId]) refreshMap[pageId]();
+}
+
+function promoteToExecuted(id){
+  const t=DB.trades.find(x=>x.id===id);if(!t) return;
+  t.status='open';t.buydate=t.buydate||today();
+  // Update company status
+  const c=getCompanyByTicker(t.ticker);if(c){c.status='bought';c.lastUpdated=today();}
+  save();renderWaitlist();notify('Moved to Executed — fill buy price/qty in edit','ok');
+}
+
+/* ══════════════════════════════════════════════════════════
+   QUICK CLOSE TRADE MODAL
+   ══════════════════════════════════════════════════════════ */
+function openCloseModal(id){
+  const t=DB.trades.find(x=>x.id===id);if(!t) return;
+  document.getElementById('cm-id').value=id;
+  document.getElementById('cm-sub').textContent=`${t.ticker} · ${t.qty||'?'} qty @ ₹${fmt2(t.buy)} on ${t.buydate||'—'}`;
+  document.getElementById('cm-summary').innerHTML=`
+    <span style="color:var(--gold);font-weight:700">${t.ticker}</span>
+    · Buy: ₹${fmt2(t.buy)} × ${t.qty||'?'}
+    · Invested: ₹${fmtN(Math.round((+t.qty||0)*(+t.buy||0)))}
+    ${t.t1?'<br>🎯 T1: ₹'+fmt2(t.t1):''}
+    ${t.sl?' · 🔴 SL: ₹'+fmt2(t.sl):''}
+    ${t.cmp?'<br>📊 CMP: ₹'+fmt2(t.cmp):''}
+  `;
+  document.getElementById('cm-reason').value=t.cmp&&+t.cmp>=+t.t1?'hit':(t.cmp&&+t.cmp<=+t.sl?'sl':'manual');
+  document.getElementById('cm-sell').value=t.cmp||'';
+  document.getElementById('cm-selldate').value=today();
+  document.getElementById('cm-sqty').value='';
+  document.getElementById('cm-note').value='';
+  calcCloseLive();
+  document.getElementById('close-modal').classList.add('on');
+}
+
+function calcCloseLive(){
+  const id=document.getElementById('cm-id').value;
+  const t=DB.trades.find(x=>x.id===id);if(!t) return;
+  const sell=+document.getElementById('cm-sell').value||0;
+  const buy=+t.buy||0;const qty=+(document.getElementById('cm-sqty').value||t.qty)||0;
+  const charges=+t.charges||0;
+  if(sell>0&&buy>0&&qty>0){
+    const pnl=qty*(sell-buy)-charges;
+    const pct=(sell-buy)/buy*100;
+    document.getElementById('cm-pnl').value='₹'+fmtN(Math.round(pnl));
+    document.getElementById('cm-pnlPct').value=pct.toFixed(2)+'%';
+  }else{
+    document.getElementById('cm-pnl').value='';
+    document.getElementById('cm-pnlPct').value='';
+  }
+}
+
+function saveClose(){
+  const id=document.getElementById('cm-id').value;
+  const t=DB.trades.find(x=>x.id===id);if(!t){notify('Trade not found','err');return;}
+  const sell=document.getElementById('cm-sell').value;
+  const sd=document.getElementById('cm-selldate').value;
+  const reason=document.getElementById('cm-reason').value;
+  const sqty=document.getElementById('cm-sqty').value;
+  const note=document.getElementById('cm-note').value.trim();
+  if(!sell){notify('Sell price required','err');return;}
+  if(!sd){notify('Sell date required','err');return;}
+  t.sell=sell;
+  t.selldate=sd;
+  t.sqty=sqty;
+  t.status=reason==='manual'?'hit':reason; // 'manual' default to hit-style closure
+  if(reason==='manual'){
+    // Decide on profit/loss
+    const m=tradeMetrics(t);
+    t.status=m.pnl>=0?'hit':'sl';
+  }
+  if(note){
+    DB.closeNotes.push({id:uid(),tradeId:t.id,ticker:t.ticker,date:sd,note});
+    t.notes=(t.notes?t.notes+'\n\n':'')+`[Closed ${sd}] ${note}`;
+  }
+  // Update company
+  const c=getCompanyByTicker(t.ticker);
+  if(c){c.status='studying';c.lastUpdated=today();}
+  save();closeModal('close-modal');notify(`${t.ticker} closed · auto-tracking missed-opportunity`,'ok');
+  refreshCurrentPage();
+}
+
+/* ══════════════════════════════════════════════════════════
+   CMP SNAPSHOT MODAL
+   ══════════════════════════════════════════════════════════ */
+function openSnapForTrade(tradeId,suggestedLabel){
+  const t=DB.trades.find(x=>x.id===tradeId);if(!t){notify('Trade not found','err');return;}
+  document.getElementById('sm-id').value='';
+  document.getElementById('sm-tradeId').value=tradeId;
+  document.getElementById('sm-ticker').value=t.ticker;
+  document.getElementById('sm-label').value=suggestedLabel||'+1 week';
+  document.getElementById('sm-date').value=today();
+  document.getElementById('sm-cmp').value='';
+  document.getElementById('sm-note').value='';
+  document.getElementById('sm-move').value='';
+  document.getElementById('sm-missed').value='';
+  // Build context
+  let refStr='';
+  if(t.sell){refStr=`Reference: Sell @ ₹${fmt2(t.sell)} on ${t.selldate}`;}
+  else if(t.buy){refStr=`Reference: Buy @ ₹${fmt2(t.buy)} on ${t.buydate||'?'}`;}
+  else if(t.cmp){refStr=`Reference: Shortlisted CMP ₹${fmt2(t.cmp)} on ${t.date}`;}
+  else if(t.entryLow){refStr=`Reference: Entry zone ₹${fmt2(t.entryLow)} - ₹${fmt2(t.entryHigh||t.entryLow)} on ${t.date}`;}
+  document.getElementById('sm-context').innerHTML=`
+    <span style="color:var(--gold);font-weight:700">${t.ticker}</span> · ${t.name||''}
+    <br><span class="badge b-${t.status}" style="font-size:0.55rem">${t.status}</span> · ${refStr}
+    ${t.qty?`<br>Qty: <b>${t.qty}</b>`:''}
+  `;
+  document.getElementById('snap-modal').classList.add('on');
+}
+
+function openSnapForTicker(ticker){
+  ticker=(ticker||'').toUpperCase().trim();
+  // Find the most relevant trade for context (prefer most recent closed/bought, else any)
+  const trades=tradesForCompany(ticker);
+  const ref=trades[0];
+  if(ref){openSnapForTrade(ref.id,'+1 week');return;}
+  // No trade — make a free-standing snapshot tied just to ticker
+  document.getElementById('sm-id').value='';
+  document.getElementById('sm-tradeId').value='';
+  document.getElementById('sm-ticker').value=ticker;
+  document.getElementById('sm-label').value='+1 week';
+  document.getElementById('sm-date').value=today();
+  document.getElementById('sm-cmp').value='';
+  document.getElementById('sm-note').value='';
+  document.getElementById('sm-move').value='';
+  document.getElementById('sm-missed').value='';
+  const c=getCompanyByTicker(ticker);
+  document.getElementById('sm-context').innerHTML=`<span style="color:var(--gold);font-weight:700">${ticker}</span> · ${c?.name||''}<br><i style="color:var(--text3)">No trade reference — entering observation snapshot</i>`;
+  document.getElementById('snap-modal').classList.add('on');
+}
+
+function calcSnap(){
+  const tradeId=document.getElementById('sm-tradeId').value;
+  const cmp=+document.getElementById('sm-cmp').value||0;
+  if(!cmp){
+    document.getElementById('sm-move').value='';
+    document.getElementById('sm-missed').value='';
+    return;
+  }
+  if(!tradeId){
+    document.getElementById('sm-move').value='—';
+    document.getElementById('sm-missed').value='—';
+    return;
+  }
+  const t=DB.trades.find(x=>x.id===tradeId);if(!t) return;
+  // Reference price: sell price > buy price > shortlist cmp > entryLow
+  let refPx=0,refLabel='';
+  if(+t.sell){refPx=+t.sell;refLabel='from Sell';}
+  else if(+t.buy){refPx=+t.buy;refLabel='from Buy';}
+  else if(+t.cmp){refPx=+t.cmp;refLabel='from Shortlist CMP';}
+  else if(+t.entryLow){refPx=+t.entryLow;refLabel='from Entry Low';}
+  if(!refPx){document.getElementById('sm-move').value='—';document.getElementById('sm-missed').value='—';return;}
+  const move=(cmp-refPx)/refPx*100;
+  document.getElementById('sm-move').value=(move>=0?'+':'')+move.toFixed(2)+'% '+refLabel;
+  // Missed P&L: qty * (cmp - sell) for closed, qty * (cmp - cmp_shortlist) for waitlist
+  const qty=+t.qty||0;
+  let missed=null;
+  if(+t.sell&&qty>0) missed=qty*(cmp-(+t.sell));
+  else if(+t.buy&&qty>0) missed=qty*(cmp-(+t.buy));
+  if(missed!=null){
+    document.getElementById('sm-missed').value='₹'+fmtN(Math.round(missed));
+  }else{
+    document.getElementById('sm-missed').value='—';
+  }
+}
+
+function saveSnap(){
+  const tradeId=document.getElementById('sm-tradeId').value;
+  const ticker=document.getElementById('sm-ticker').value;
+  const label=document.getElementById('sm-label').value;
+  const date=document.getElementById('sm-date').value;
+  const cmp=+document.getElementById('sm-cmp').value||0;
+  const note=document.getElementById('sm-note').value;
+  if(!cmp){notify('CMP required','err');return;}
+  if(!date){notify('Date required','err');return;}
+
+  let movePct=null,missedPnl=null,refPx=0;
+  if(tradeId){
+    const t=DB.trades.find(x=>x.id===tradeId);
+    if(t){
+      if(+t.sell) refPx=+t.sell;
+      else if(+t.buy) refPx=+t.buy;
+      else if(+t.cmp) refPx=+t.cmp;
+      else if(+t.entryLow) refPx=+t.entryLow;
+      if(refPx) movePct=(cmp-refPx)/refPx*100;
+      const qty=+t.qty||0;
+      if(+t.sell&&qty>0) missedPnl=qty*(cmp-(+t.sell));
+      else if(+t.buy&&qty>0) missedPnl=qty*(cmp-(+t.buy));
+    }
+  }
+  DB.snaps.push({id:uid(),tradeId,ticker,label,date,cmp,refPx,movePct,missedPnl,note,createdAt:today()});
+  // Update company lastUpdated
+  const c=getCompanyByTicker(ticker);if(c){c.lastUpdated=today();}
+  save();closeModal('snap-modal');notify(`Snapshot saved for ${ticker}`,'ok');
+  refreshCurrentPage();
+}
+
+function delSnap(id){
+  if(!confirm('Delete this snapshot?')) return;
+  DB.snaps=DB.snaps.filter(s=>s.id!==id);
+  save();notify('Deleted','ok');
+  refreshCurrentPage();
+}
+
+/* ══════════════════════════════════════════════════════════
+   IMAGE HANDLING (chart screenshots in trade modal)
+   ══════════════════════════════════════════════════════════ */
+function handleImages(e){
+  const files=Array.from(e.target.files);
+  files.forEach(f=>{
+    const reader=new FileReader();
+    reader.onload=ev=>{
+      tempImages.push({src:ev.target.result,name:f.name,date:today()});
+      renderImgPreviews();
+    };
+    reader.readAsDataURL(f);
+  });
+}
+
+function renderImgPreviews(){
+  const wrap=document.getElementById('img-previews');
+  wrap.innerHTML=tempImages.map((img,i)=>`
+    <div class="img-preview">
+      <img src="${img.src||img}" alt="${img.name||''}" onclick="openLBDirect(${i})">
+      <button class="del-img" onclick="removeImg(${i})">✕</button>
+    </div>`).join('');
+  document.getElementById('tm-images').value=JSON.stringify(tempImages);
+}
+
+function removeImg(i){tempImages.splice(i,1);renderImgPreviews();}
+function parseImgs(raw){
+  if(!raw||raw==='[]') return [];
+  try{
+    const r=JSON.parse(raw);
+    return Array.isArray(r)?r:[];
+  }catch{return [];}
+}
+
+function openLB(tradeId){
+  const t=DB.trades.find(x=>x.id===tradeId);if(!t) return;
+  const imgs=parseImgs(t.images);if(!imgs.length) return;
+  document.getElementById('lbImg').src=imgs[0].src||imgs[0];
+  document.getElementById('lbCap').textContent=`${t.ticker} · ${imgs[0].name||''} · ${imgs[0].date||''}`;
+  document.getElementById('lightbox').classList.add('on');
+}
+
+function openLBDirect(i){
+  if(tempImages[i]){
+    document.getElementById('lbImg').src=tempImages[i].src||tempImages[i];
+    document.getElementById('lbCap').textContent=tempImages[i].name||'';
+    document.getElementById('lightbox').classList.add('on');
+  }
+}
+
+function closeLB(){document.getElementById('lightbox').classList.remove('on');}
+
+/* ══════════════════════════════════════════════════════════
+   OHLC MODAL
+   ══════════════════════════════════════════════════════════ */
+function openOHLCModal(){
+  document.getElementById('om-id').value='';
+  document.getElementById('om-date').value=today();
+  ['ticker','name','open','high','low','close','vol','notes'].forEach(f=>{
+    const el=document.getElementById('om-'+f);if(el) el.value='';
+  });
+  document.getElementById('ohlc-modal').classList.add('on');
+}
+function editOHLC(id){
+  const d=DB.ohlc.find(x=>x.id===id);if(!d) return;
+  document.getElementById('om-id').value=id;
+  document.getElementById('om-date').value=d.date||'';
+  document.getElementById('om-ticker').value=d.ticker||'';
+  document.getElementById('om-name').value=d.name||'';
+  document.getElementById('om-open').value=d.open||'';
+  document.getElementById('om-high').value=d.high||'';
+  document.getElementById('om-low').value=d.low||'';
+  document.getElementById('om-close').value=d.close||'';
+  document.getElementById('om-vol').value=d.volume||'';
+  document.getElementById('om-notes').value=d.notes||'';
+  document.getElementById('ohlc-modal').classList.add('on');
+}
+function saveOHLC(){
+  const id=document.getElementById('om-id').value;
+  const d={id:id||uid(),date:document.getElementById('om-date').value,
+    ticker:(document.getElementById('om-ticker').value||'').toUpperCase().trim(),
+    name:document.getElementById('om-name').value,
+    open:document.getElementById('om-open').value,
+    high:document.getElementById('om-high').value,
+    low:document.getElementById('om-low').value,
+    close:document.getElementById('om-close').value,
+    volume:document.getElementById('om-vol').value,
+    notes:document.getElementById('om-notes').value};
+  if(!d.ticker){notify('Ticker required','err');return;}
+  if(id){const idx=DB.ohlc.findIndex(x=>x.id===id);DB.ohlc[idx]=d;}else DB.ohlc.push(d);
+  save();closeModal('ohlc-modal');renderOHLCStats();renderOHLC();notify('Saved','ok');
+}
+function delOHLC(id){if(!confirm('Delete?')) return;DB.ohlc=DB.ohlc.filter(x=>x.id!==id);save();renderOHLC();}
+
+/* ══════════════════════════════════════════════════════════
+   ADVISOR MODAL
+   ══════════════════════════════════════════════════════════ */
+function openAdvModal(){
+  document.getElementById('am-id').value='';
+  document.getElementById('am-name').value='';
+  document.getElementById('am-type').value='self';
+  document.getElementById('am-notes').value='';
+  document.getElementById('adv-modal').classList.add('on');
+}
+function editAdv(id){
+  const a=DB.advisors.find(x=>x.id===id);if(!a) return;
+  document.getElementById('am-id').value=id;
+  document.getElementById('am-name').value=a.name||'';
+  document.getElementById('am-type').value=a.type||'other';
+  document.getElementById('am-notes').value=a.notes||'';
+  document.getElementById('adv-modal').classList.add('on');
+}
+function saveAdvisor(){
+  const id=document.getElementById('am-id').value;
+  const a={id:id||uid(),name:document.getElementById('am-name').value.trim(),
+    type:document.getElementById('am-type').value,notes:document.getElementById('am-notes').value};
+  if(!a.name){notify('Name required','err');return;}
+  if(id){const idx=DB.advisors.findIndex(x=>x.id===id);DB.advisors[idx]=a;}else DB.advisors.push(a);
+  save();closeModal('adv-modal');populateAdvSelects();renderAdvisors();notify('Advisor saved','ok');
+}
+function delAdv(id){
+  if(id==='self'){notify('Cannot delete Self','err');return;}
+  if(!confirm('Delete advisor?')) return;
+  DB.advisors=DB.advisors.filter(x=>x.id!==id);save();populateAdvSelects();renderAdvisors();
+}
+
+/* ══════════════════════════════════════════════════════════
+   GOOGLE SHEETS BACKEND  — row-per-record, no character limits
+   ══════════════════════════════════════════════════════════
+   Architecture:
+   • READ  → Sheets REST API v4 (API key, public sheet or shared)
+   • WRITE → Apps Script Web App (deployed as "Anyone" exec)
+             Acts as a lightweight serverless proxy that has
+             edit rights to the sheet.
+
+   Sheet layout — one tab per collection, row 1 = headers:
+     Trades    : id | status | dir | tf | advisor | ticker | name | sector |
+                 date | buy | qty | buydate | charges | cmp | sl | t1 | t2 |
+                 entryLow | entryHigh | sell | selldate | sqty | notes
+     OHLC      : id | date | ticker | name | open | high | low | close |
+                 volume | notes
+     Advisors  : id | name | type | notes
+     Companies : id | ticker | name | sector | status | action |
+                 buyBelow | sellAbove | sl | holdTill | notes |
+                 lastUpdated | createdAt
+   ══════════════════════════════════════════════════════════ */
+
+/* ── Schema definitions (column order matters for Sheets) ── */
+const GS_SCHEMA = {
+  Trades: ['id','status','dir','tf','advisor','ticker','name','sector',
+           'date','buy','qty','buydate','charges','cmp','sl','t1','t2',
+           'entryLow','entryHigh','sell','selldate','sqty','notes'],
+  OHLC:   ['id','date','ticker','name','open','high','low','close','volume','notes'],
+  Advisors:['id','name','type','notes'],
+  Companies:['id','ticker','name','sector','status','action',
+             'buyBelow','sellAbove','sl','holdTill','notes','lastUpdated','createdAt']
+};
+
+/* ── Open/Save config ── */
+function openGS(){
+  if(DB.gs){
+    document.getElementById('gs-id').value        = DB.gs.id||'';
+    document.getElementById('gs-key').value       = DB.gs.key||'';
+    document.getElementById('gs-script-url').value= DB.gs.scriptUrl||'';
+    document.getElementById('gs-mode').value      = DB.gs.mode||'push';
+  }
+  _gsUpdateActionBtns();
+  document.getElementById('gs-status-line').textContent='';
+  document.getElementById('gs-modal').classList.add('on');
+}
+function saveGS(){
+  DB.gs={
+    id:        document.getElementById('gs-id').value.trim(),
+    key:       document.getElementById('gs-key').value.trim(),
+    scriptUrl: document.getElementById('gs-script-url').value.trim(),
+    mode:      document.getElementById('gs-mode').value
+  };
+  save(); updateGSUI(); _gsUpdateActionBtns();
+  closeModal('gs-modal'); notify('Sheets config saved','ok');
+}
+function updateGSUI(){
+  const ok=!!(DB.gs&&DB.gs.id&&DB.gs.key);
+  document.getElementById('gsDot').className='gs-dot'+(ok?' ok':'');
+  document.getElementById('gsLbl').textContent=ok?'Sheets OK':'No Sheets';
+}
+function _gsUpdateActionBtns(){
+  const mode=(document.getElementById('gs-mode')||{}).value || (DB.gs&&DB.gs.mode)||'push';
+  const pushBtn=document.getElementById('gs-push-btn');
+  const pullBtn=document.getElementById('gs-pull-btn');
+  if(pushBtn) pushBtn.style.display=(mode==='push'||mode==='both')?'':'none';
+  if(pullBtn) pullBtn.style.display=(mode==='pull'||mode==='both')?'':'none';
+}
+
+/* ── Test connection ── */
+async function testGS(){
+  const id  = document.getElementById('gs-id').value.trim();
+  const key = document.getElementById('gs-key').value.trim();
+  const sl  = document.getElementById('gs-status-line');
+  if(!id||!key){sl.textContent='⚠ Enter Sheet ID + API Key';sl.style.color='var(--red)';return;}
+  sl.textContent='Testing…';sl.style.color='var(--text3)';
+  try{
+    const r=await fetch(`https://sheets.googleapis.com/v4/spreadsheets/${id}?key=${key}`);
+    const d=await r.json();
+    if(d.spreadsheetId){
+      const tabs=d.sheets.map(s=>s.properties.title);
+      const required=Object.keys(GS_SCHEMA);
+      const missing=required.filter(t=>!tabs.includes(t));
+      if(missing.length){
+        sl.textContent=`⚠ Missing tabs: ${missing.join(', ')}`;sl.style.color='var(--gold)';
+      } else {
+        sl.textContent=`✓ Connected: "${d.properties.title}"`;sl.style.color='var(--green)';
+      }
+    } else {
+      sl.textContent='✗ '+(d.error?.message||'Check ID and API key');sl.style.color='var(--red)';
+    }
+  }catch(e){sl.textContent='✗ Network error: '+e.message;sl.style.color='var(--red)';}
+}
+
+/* ══════════════════════════════════════════════════════════
+   PUSH  — local → Sheets (via Apps Script Web App)
+   ══════════════════════════════════════════════════════════ */
+async function gsPush(){
+  if(!DB.gs?.scriptUrl){ notify('Apps Script URL required for push','err'); return; }
+  notify('Pushing to Sheets…','');
+  try{
+    // Build payload: each collection as array-of-arrays (headers + rows)
+    const payload = {};
+    for(const [tab, cols] of Object.entries(GS_SCHEMA)){
+      const collection = _gsGetCollection(tab);
+      const rows = collection.map(rec => cols.map(c => {
+        const v = rec[c];
+        // Never send images/files blobs — they don't belong in Sheets
+        if(c==='images'||c==='files') return '';
+        return v===undefined||v===null ? '' : String(v);
+      }));
+      payload[tab] = { headers: cols, rows };
+    }
+    // Send as URLSearchParams — no preflight, works with Apps Script
+    const gsParams = new URLSearchParams();
+    gsParams.append('payload', JSON.stringify({ action:'push', data: payload }));
+    const r = await fetch(DB.gs.scriptUrl, {
+      method:'POST',
+      body: gsParams
+    });
+    const text = await r.text();
+    let d;
+    try { d = JSON.parse(text); } catch { d = { ok:false, error:'Bad response: '+text.slice(0,120) }; }
+    if(d.ok){
+      DB.gs.lastPush = new Date().toISOString();
+      save();
+      notify(`✓ Pushed — Trades:${d.counts?.Trades||0} OHLC:${d.counts?.OHLC||0} Advisors:${d.counts?.Advisors||0} Companies:${d.counts?.Companies||0}`,'ok');
+    } else { notify('Push failed: '+(d.error||'Unknown'),'err'); }
+  }catch(e){ notify('Push error: '+e.message,'err'); }
+}
+
+function _gsGetCollection(tab){
+  if(tab==='Trades')    return DB.trades;
+  if(tab==='OHLC')      return DB.ohlc;
+  if(tab==='Advisors')  return DB.advisors;
+  if(tab==='Companies') return DB.companies;
+  return [];
+}
+
+/* ══════════════════════════════════════════════════════════
+   PULL  — Sheets → local (via Sheets REST API read)
+   ══════════════════════════════════════════════════════════ */
+async function gsPull(){
+  if(!DB.gs?.id||!DB.gs?.key){ notify('Sheet ID + API Key required for pull','err'); return; }
+  if(!confirm('Pull from Sheets? New/changed rows will be merged by ID. Local-only records are kept.')) return;
+  notify('Pulling from Sheets…','');
+  try{
+    let totalMerged=0;
+    for(const [tab, cols] of Object.entries(GS_SCHEMA)){
+      const rows = await _gsFetchTab(tab);
+      if(!rows||rows.length<2) continue; // empty or header-only
+      const headers = rows[0].map(h=>(h||'').toString().trim().toLowerCase());
+      const dataRows = rows.slice(1);
+      const colIdx = {};
+      cols.forEach(c=>{ const i=headers.indexOf(c.toLowerCase()); if(i>=0) colIdx[c]=i; });
+      const collection = _gsGetCollection(tab);
+      const byId = new Map(collection.map(r=>[r.id,r]));
+      dataRows.forEach(row=>{
+        if(!row||!row.length||!row[colIdx['id']]) return;
+        const rec={};
+        cols.forEach(c=>{ rec[c] = colIdx[c]!==undefined ? (row[colIdx[c]]||'') : ''; });
+        const id=rec.id;
+        if(byId.has(id)){
+          // Merge — update fields but preserve images/files stored locally
+          const existing=byId.get(id);
+          Object.assign(existing, rec);
+        } else {
+          if(tab==='Trades') rec.images='[]';
+          if(tab==='Companies') rec.files=[];
+          collection.push(rec);
+          byId.set(id,rec);
+        }
+        totalMerged++;
+      });
+    }
+    syncCompaniesFromTrades();
+    save(); notify(`✓ Pulled & merged ${totalMerged} records`,'ok');
+    refreshCurrentPage();
+  }catch(e){ notify('Pull error: '+e.message,'err'); }
+}
+
+async function _gsFetchTab(tab){
+  const id=DB.gs.id, key=DB.gs.key;
+  const range=encodeURIComponent(`${tab}!A:Z`);
+  const url=`https://sheets.googleapis.com/v4/spreadsheets/${id}/values/${range}?key=${key}`;
+  const r=await fetch(url);
+  const d=await r.json();
+  if(d.error) throw new Error(d.error.message);
+  return d.values||[];
+}
+
+/* ══════════════════════════════════════════════════════════
+   IMPORT / EXPORT
+   ══════════════════════════════════════════════════════════ */
+function doImport(t){importTarget=t;document.getElementById('imp-file').click();}
+function handleImport(e){
+  const file=e.target.files[0];if(!file) return;
+  const ext=file.name.split('.').pop().toLowerCase();
+  if(ext==='csv'){
+    Papa.parse(file,{header:true,skipEmptyLines:true,complete:r=>processImport(r.data)});
+  }else{
+    const reader=new FileReader();
+    reader.onload=ev=>{const wb=XLSX.read(ev.target.result,{type:'binary'});
+      const ws=wb.Sheets[wb.SheetNames[0]];processImport(XLSX.utils.sheet_to_json(ws,{defval:''}));};
+    reader.readAsBinaryString(file);
+  }
+  e.target.value='';
+}
+function processImport(rows){
+  let count=0;
+  rows.forEach(row=>{
+    const n={};Object.keys(row).forEach(k=>{n[k.toLowerCase().replace(/\s+/g,'_')]=row[k];});
+    if(importTarget==='trades'){
+      DB.trades.push({id:uid(),
+        status:n.status||'waitlisted',dir:n.direction||n.dir||'buy',tf:n.timeframe||n.tf||'month',
+        advisor:n.advisor||'self',ticker:(n.ticker||n.symbol||'').toString().toUpperCase().trim(),
+        name:n.name||n.company||'',sector:n.sector||'',date:n.date||today(),
+        buy:n.buy_price||n.buy||n.entry||'',qty:n.qty||n.quantity||'',
+        buydate:n.buy_date||n.buydate||'',charges:n.charges||n.brokerage||'0',
+        cmp:n.cmp||n.close||'',sl:n.stop_loss||n.sl||'',
+        t1:n.target1||n.t1||n.target||'',t2:n.target2||n.t2||'',
+        entryLow:n.entry_low||'',entryHigh:n.entry_high||'',
+        sell:n.sell_price||n.sell||n.exit||'',selldate:n.sell_date||n.selldate||'',
+        notes:n.notes||n.remarks||'',images:'[]'});
+      count++;
+    }else if(importTarget==='ohlc'){
+      DB.ohlc.push({id:uid(),date:n.date||'',ticker:(n.ticker||n.symbol||'').toString().toUpperCase().trim(),
+        name:n.name||'',open:n.open||'',high:n.high||'',low:n.low||'',close:n.close||'',
+        volume:n.volume||n.vol||'',notes:n.notes||''});
+      count++;
+    }
+  });
+  // Re-sync companies after trade import
+  syncCompaniesFromTrades();
+  save();notify(`Imported ${count} records`,'ok');
+  refreshCurrentPage();
+}
+
+function exportData(type){
+  let data;
+  if(type==='executed') data=DB.trades.filter(t=>t.status!=='waitlisted');
+  else if(type==='waitlisted') data=DB.trades.filter(t=>t.status==='waitlisted');
+  else if(type==='ohlc') data=DB.ohlc;
+  else data=DB.trades;
+  if(!data.length){notify('No data','err');return;}
+  const clean=data.map(({id,images,...rest})=>({...rest}));
+  const ws=XLSX.utils.json_to_sheet(clean);const wb=XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb,ws,type);
+  XLSX.writeFile(wb,`tradedesk_${type}_${today()}.xlsx`);
+  notify(`Exported ${data.length} records`,'ok');
+}
+
+function exportCompanies(){
+  if(!DB.companies.length){notify('No companies','err');return;}
+  const clean=DB.companies.map(({id,files,...rest})=>({...rest,fileCount:files?.length||0}));
+  const ws=XLSX.utils.json_to_sheet(clean);const wb=XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb,ws,'Companies');
+  XLSX.writeFile(wb,`tradedesk_companies_${today()}.xlsx`);
+  notify('Companies exported','ok');
+}
+
+function exportAll(){
+  const wb=XLSX.utils.book_new();
+  [['Trades',DB.trades],['Companies',DB.companies],['Snapshots',DB.snaps],['OHLC',DB.ohlc],['Advisors',DB.advisors]].forEach(([name,data])=>{
+    if(data&&data.length){
+      const clean=data.map(({id,images,files,...r})=>({...r}));
+      XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(clean),name);
+    }
+  });
+  XLSX.writeFile(wb,`tradedesk_full_${today()}.xlsx`);
+  notify('Full export done','ok');
+}
+
+/* ══════════════════════════════════════════════════════════
+   FULL JSON BACKUP / RESTORE  (incl. file blobs from IDB)
+   ══════════════════════════════════════════════════════════ */
+async function backupAll(){
+  try{
+    const files=await idbAll();
+    const payload={
+      version:3,
+      exported:new Date().toISOString(),
+      DB,
+      files
+    };
+    const blob=new Blob([JSON.stringify(payload)],{type:'application/json'});
+    const a=document.createElement('a');
+    a.href=URL.createObjectURL(blob);
+    a.download=`tradedesk_backup_${today()}.json`;
+    a.click();
+    URL.revokeObjectURL(a.href);
+    notify('Backup downloaded — keep it safe','ok');
+  }catch(e){notify('Backup failed: '+e.message,'err');}
+}
+
+function triggerRestore(){document.getElementById('restore-input').click();}
+
+async function handleRestore(e){
+  const file=e.target.files[0];if(!file) return;
+  if(!confirm('Restore will OVERWRITE all current data. Continue?')){e.target.value='';return;}
+  try{
+    const text=await file.text();
+    const payload=JSON.parse(text);
+    if(payload.DB){
+      Object.assign(DB,payload.DB);
+      // Restore files into IDB
+      if(payload.files&&Array.isArray(payload.files)){
+        for(const f of payload.files){await idbPut(f);}
+      }
+      save();notify('Restore complete · refreshing','ok');
+      setTimeout(()=>location.reload(),1000);
+    }else{notify('Invalid backup file','err');}
+  }catch(err){notify('Restore failed: '+err.message,'err');}
+  e.target.value='';
+}
+
+/* ══════════════════════════════════════════════════════════
+   UTILS
+   ══════════════════════════════════════════════════════════ */
+function advName(id){
+  const a=DB.advisors.find(x=>x.id===id);return a?a.name:'—';
+}
+function fmt2(v){const n=parseFloat(v);if(!n&&n!==0) return '—';return n.toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2});}
+function fmtN(n){return Number(n).toLocaleString('en-IN');}
+function fmtVol(v){const n=parseFloat(v);if(n>=1e7) return (n/1e7).toFixed(2)+'Cr';if(n>=1e5) return (n/1e5).toFixed(2)+'L';if(n>=1e3) return (n/1e3).toFixed(1)+'K';return v;}
+
+function tile(lbl,val,sub,color='var(--gold)',barPct=null){
+  return `<div class="tile" style="--tile-color:${color}">
+    <div class="tile-lbl">${lbl}</div>
+    <div class="tile-val">${val}</div>
+    ${sub?`<div class="tile-sub">${sub}</div>`:''}
+    ${barPct!=null?`<div class="bar"><div class="bar-fill" style="width:${barPct}%"></div></div>`:''}
+  </div>`;
+}
+
+function miniStat(lbl,val,color){
+  return `<div style="background:var(--bg3);border-radius:4px;padding:9px;text-align:center">
+    <div style="font-family:var(--mono);font-size:0.56rem;color:var(--text3);text-transform:uppercase;letter-spacing:1px;margin-bottom:3px">${lbl}</div>
+    <div style="font-family:var(--display);font-size:1.2rem;color:${color}">${val}</div>
+  </div>`;
+}
+
+function closeModal(id){document.getElementById(id).classList.remove('on');}
+document.querySelectorAll('.ov').forEach(m=>m.addEventListener('click',e=>{if(e.target===m) m.classList.remove('on');}));
+
+function notify(msg,type=''){
+  const el=document.getElementById('nfy');el.textContent=msg;
+  el.className='on '+(type==='ok'?'ok':type==='err'?'err':'');
+  setTimeout(()=>el.className='',3000);
+}
+
+/* Add Restore button alongside Backup (binding via header) */
+document.querySelector('.hdr-end').insertAdjacentHTML('beforeend',
+  '<button class="btn-xs" onclick="triggerRestore()" title="Restore from backup">↺ Restore</button>');
+
+/* ══════════════════════════════════════════════════════════
+   BOOT
+   ══════════════════════════════════════════════════════════ */
+load();
+renderDash();
+document.querySelectorAll('input[type="date"]').forEach(el=>{if(!el.value) el.value=today();});
+
+// Keyboard: Esc closes any modal
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'){
+    document.querySelectorAll('.ov.on').forEach(m=>m.classList.remove('on'));
+    document.getElementById('lightbox').classList.remove('on');
+  }
+});
+</script>
+</body>
+</html>
